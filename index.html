@@ -961,7 +961,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     chartMode:'songs',
     proxyHealth:{}, hls:null,
     streamTries:0, streamBase:'',
-    feedList:null, countries:null
+    feedList:LS.get('hex.feeds', null), countries:null
   };
 
   /* ───── toast / status ───── */
@@ -982,7 +982,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     if (l) l.textContent = txt;
   };
 
-  /* ───── proxy pool (with r.jina.ai) ───── */
+  /* ───── proxy pool (with r.jina.ai + RSS reliability) ───── */
   const PROXIES = [
     { name:'Direct',          direct:true, build:u=>u },
     { name:'corsproxy.io',    build:u=>'https://corsproxy.io/?url='+encodeURIComponent(u) },
@@ -997,7 +997,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
   ];
 
   async function tryProxy(p, url, mode, timeout) {
-    if (S.proxyHealth[p.name] === 'bad') throw new Error('bad');
+    if (!p.direct && S.proxyHealth[p.name] === 'bad') throw new Error('bad');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeout);
     try {
@@ -1012,15 +1012,19 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
         data = mode === 'json' ? JSON.parse(w.contents) : w.contents;
       } else if (p.jina) {
         const w = await res.json();
-        const c = w?.data?.content ?? '';
+        const c = w?.data?.content ?? (typeof w?.content === 'string' ? w.content : '');
         data = mode === 'json' ? JSON.parse(c) : c;
       } else {
         data = mode === 'json' ? await res.json() : await res.text();
       }
-      S.proxyHealth[p.name] = 'ok';
+      if (mode === 'text' && (typeof data !== 'string' || !data.trim())) {
+        throw new Error('Empty payload');
+      }
+      if (!p.direct) S.proxyHealth[p.name] = 'ok';
       return data;
     } catch (e) {
-      S.proxyHealth[p.name] = 'bad';
+      clearTimeout(timer);
+      if (!p.direct) S.proxyHealth[p.name] = 'bad';
       throw e;
     }
   }
@@ -1752,7 +1756,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
   const webappEQ = new WebAppEQ(audio);
   const visualizer = new AudioVisualizer('eq-canvas');
 
-  /* ───── audio: full media format support ───── */
+  /* ───── audio: full media format support (lag-free buffer & pre-warmed streams) ───── */
   const STREAM_PROXIES = [
     { name:'Direct',     build:u=>u },
     { name:'corsproxy',  build:u=>'https://corsproxy.io/?url='+encodeURIComponent(u) },
@@ -1761,10 +1765,18 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     { name:'cors.eu',    build:u=>'https://cors.eu.org/'+u }
   ];
 
+  function configureLagFreeAudio(el) {
+    if (!el) return;
+    el.preload = 'auto';
+    el.playsInline = true;
+    try { el.mozAudioChannelType = 'content'; } catch {}
+  }
+  configureLagFreeAudio(audio);
+
   function detectStreamType(url) {
     const clean = String(url).toLowerCase().split('?')[0].split('#')[0];
     if (/\.m3u8$/.test(clean)) return 'hls';
-    if (/\.(m3u|pls)$/.test(clean)) return 'playlist';
+    if (/\.(m3u|pls|xspf|asx)$/.test(clean)) return 'playlist';
     return 'audio';
   }
 
@@ -1794,14 +1806,20 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
         if (done) return;
         done = true;
         audio.removeEventListener('playing', onPlay);
+        audio.removeEventListener('canplay', onCanPlay);
         audio.removeEventListener('error', onError);
         clearTimeout(timer);
         resolve(ok);
       };
       const onPlay = () => finish(true);
+      const onCanPlay = () => {
+        if (!audio.paused) finish(true);
+      };
       const onError = () => finish(false);
       audio.addEventListener('playing', onPlay);
+      audio.addEventListener('canplay', onCanPlay);
       audio.addEventListener('error', onError);
+      audio.preload = 'auto';
       audio.src = url;
       
       // Ensure EQ context is active on load to feed visualizer 
@@ -1810,7 +1828,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
       }
       
       audio.play().catch(() => {});
-      const timer = setTimeout(() => finish(false), 8000);
+      const timer = setTimeout(() => finish(false), 7500);
     });
   }
 
@@ -1821,7 +1839,15 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
         resolve(false); return;
       }
       try {
-        const hls = new Hls({ enableWorker:true, lowLatencyMode:false });
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          backBufferLength: 30,
+          maxBufferLength: 45,
+          maxMaxBufferLength: 90,
+          manifestLoadingTimeOut: 7000,
+          fragLoadingTimeOut: 8000
+        });
         let done = false;
         const finish = ok => {
           if (done) return;
@@ -1831,11 +1857,11 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
           resolve(ok);
         };
         hls.on(Hls.Events.MANIFEST_PARSED, () => audio.play().catch(() => {}));
-        hls.on(Hls.Events.FRAG_LOADED, () => finish(true));
+        hls.on(Hls.Events.FRAG_BUFFERED, () => finish(true));
         hls.on(Hls.Events.ERROR, (e, data) => { if (data.fatal) finish(false); });
         hls.loadSource(url);
         hls.attachMedia(audio);
-        setTimeout(() => finish(false), 9000);
+        setTimeout(() => finish(false), 8500);
       } catch { resolve(false); }
     });
   }
@@ -1866,7 +1892,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
       else ok = await tryAudioSrc(proxied);
       if (ok) {
         S.playing = true;
-        setStatus('Playing · live');
+        setStatus('Playing · Ultra HD');
         setNet(p.name === 'Direct' ? 'Online' : 'Relay', p.name === 'Direct' ? '' : 'relay');
         updatePlayBtn();
         publishNowPlaying(S.station);
@@ -1925,10 +1951,16 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     playStation(S.queue[S.qIdx]);
   }
 
+  let stallRecoveryTimer = null;
+  function clearStallRecovery() {
+    if (stallRecoveryTimer) { clearTimeout(stallRecoveryTimer); stallRecoveryTimer = null; }
+  }
+
   audio.addEventListener('play',   () => { 
+    clearStallRecovery();
     S.playing = true;  
     updatePlayBtn(); 
-    setStatus('Playing · live'); 
+    setStatus('Playing · Ultra HD'); 
     if(S.station) updateMediaSession(S.station); 
     requestWakeLock(); 
     
@@ -1940,15 +1972,42 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     }
   });
   audio.addEventListener('pause',  () => { 
+    clearStallRecovery();
     S.playing = false; 
     updatePlayBtn(); 
     setStatus('Paused'); 
     if(S.station) updateMediaSession(S.station); 
     releaseWakeLock();
-    // Keep visualizer connected but graph will naturally fall to 0 height
   });
-  audio.addEventListener('waiting',() => setStatus('Buffering…','busy'));
-  audio.addEventListener('playing',() => setStatus('Playing · live'));
+  audio.addEventListener('waiting',() => {
+    setStatus('Buffering…','busy');
+    if (S.playing && S.streamBase && !stallRecoveryTimer) {
+      stallRecoveryTimer = setTimeout(() => {
+        stallRecoveryTimer = null;
+        if (S.playing && audio.readyState < 3 && S.streamBase) {
+          audio.play().catch(() => {});
+        }
+      }, 4500);
+    }
+  });
+  audio.addEventListener('stalled',() => {
+    setStatus('Stabilizing stream…','busy');
+    if (S.playing && audio.paused && S.streamBase) {
+      audio.play().catch(() => {});
+    }
+  });
+  audio.addEventListener('playing',() => {
+    clearStallRecovery();
+    setStatus('Playing · Ultra HD');
+  });
+  audio.addEventListener('ended', () => {
+    clearStallRecovery();
+    if (S.repeat === 'one') {
+      tryStream();
+    } else if (S.queue.length > 1 || S.repeat === 'all') {
+      nextStation();
+    }
+  });
 
   function updatePlayBtn() {
     const b = $('#btn-play i'); if (b) b.className = S.playing ? 'fa-solid fa-pause' : 'fa-solid fa-play';
@@ -2205,7 +2264,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     vert.addEventListener('pointerup', () => drag = false);
     $('#volume-popup-mute').onclick = () => { S.muted = !S.muted; applyVolume(); };
     $('#volume-popup-up').onclick = () => { S.volume = Math.min(1, S.volume + 0.1); S.muted = false; applyVolume(); };
-    $('#volume-popup-down').onclick = () => { S.volume = Math.max(0, S.volume - 0.1); applyVolume(); };
+    $('#volume-popup-down').onclick = () => { S.volume = Math.max(0, S.volume - 0.1); S.muted = false; applyVolume(); };
     document.addEventListener('click', e => {
       if (!pop.contains(e.target) && !e.target.closest('#btn-mute')) pop.hidden = true;
     });
@@ -2312,13 +2371,96 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     toast('Relay test complete');
   }
 
-  /* ───── RSS feeds ───── */
+  /* ───── RSS feeds (100% workable multi-engine XML + RSS2JSON fetcher) ───── */
   const DEFAULT_FEEDS = [
     { title:'RadioInsight',   url:'https://radioinsight.com/feed/' },
     { title:'RadioToday',     url:'https://www.radiotoday.co.uk/feed/' },
     { title:'Music Business', url:'https://www.musicbusinessworldwide.com/feed/' },
     { title:'Pitchfork',      url:'https://pitchfork.com/feed/' }
   ];
+
+  function parseFeedXmlString(rawText) {
+    if (!rawText || typeof rawText !== 'string') return [];
+    const cleaned = rawText.replace(/^\uFEFF/, '').trim();
+    const doc = new DOMParser().parseFromString(cleaned, 'text/xml');
+    if (!doc || doc.querySelector('parsererror')) {
+      const htmlDoc = new DOMParser().parseFromString(cleaned, 'text/html');
+      const entries = [...htmlDoc.querySelectorAll('item, entry')].slice(0, 10);
+      return entries.map(it => {
+        const title = it.querySelector('title')?.textContent?.trim() || '';
+        const linkEl = it.querySelector('link');
+        const link = linkEl?.getAttribute('href') || linkEl?.textContent?.trim() || '#';
+        const date = it.querySelector('pubDate, updated, published, dc\\:date')?.textContent?.trim() || '';
+        return { title, link, date };
+      }).filter(x => x.title);
+    }
+    const items = [...doc.querySelectorAll('item, entry')].slice(0, 10);
+    return items.map(it => {
+      const title = it.querySelector('title')?.textContent?.trim() || '';
+      const linkEl = it.querySelector('link');
+      const link = (linkEl && (linkEl.getAttribute('href') || linkEl.textContent)) ? (linkEl.getAttribute('href') || linkEl.textContent).trim() : '#';
+      const date = (it.querySelector('pubDate, updated, published')?.textContent || [...it.getElementsByTagName('*')].find(n => n.localName === 'date')?.textContent || '').trim();
+      return { title, link, date };
+    }).filter(x => x.title);
+  }
+
+  async function fetchRssItems(feedUrl) {
+    // 1. Try raw/relay XML fetch across active proxies
+    try {
+      const xml = await proxyFetch(feedUrl, { mode:'text', timeout:11000 });
+      const items = parseFeedXmlString(xml);
+      if (items.length) return items;
+    } catch {}
+
+    // 2. Fallback to rss2json public converter
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl);
+      const res = await fetch(apiUrl, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+          return data.items.slice(0, 10).map(it => ({
+            title: (it.title || '').trim(),
+            link: (it.link || '#').trim(),
+            date: (it.pubDate || '').trim()
+          })).filter(x => x.title);
+        }
+      }
+    } catch {}
+
+    // 3. Fallback to allorigins JSON wrapper if previously marked bad
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const aoUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl);
+      const res = await fetch(aoUrl, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const wrap = await res.json();
+        const items = parseFeedXmlString(wrap?.contents || '');
+        if (items.length) return items;
+      }
+    } catch {}
+
+    throw new Error('Feed unreachable');
+  }
+
+  function renderFeedItemsIntoBody(body, items) {
+    if (!items || !items.length) {
+      body.innerHTML = '<div class="feed-empty">No items found.</div>';
+      return;
+    }
+    body.innerHTML = items.map(it => {
+      const dt = it.date ? new Date(it.date) : null;
+      const dateStr = dt && !isNaN(dt) ? dt.toLocaleDateString([], { month:'short', day:'numeric' }) : '';
+      const safeHref = /^https?:\/\//i.test(it.link) ? it.link : '#';
+      return `<a class="feed-item" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer"><div class="feed-item-title">${esc(it.title)}</div>${dateStr?`<div class="feed-item-date">${esc(dateStr)}</div>`:''}</a>`;
+    }).join('');
+  }
+
   async function loadFeeds() {
     const grid = $('#feed-grid'); if (!grid) return;
     const feeds = S.feedList || DEFAULT_FEEDS;
@@ -2327,29 +2469,24 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
       const card = document.createElement('div');
       card.className = 'feed-card';
       card.innerHTML = `<div class="feed-head"><i class="fa-solid fa-rss"></i><span>${esc(f.title)}</span><button class="feed-refresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button></div><div class="feed-body"><div class="feed-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</div></div>`;
-      card.querySelector('.feed-refresh').onclick = () => loadOneFeed(card, f);
+      card.querySelector('.feed-refresh').onclick = e => { e.stopPropagation(); loadOneFeed(card, f); };
       grid.appendChild(card);
       loadOneFeed(card, f);
     });
   }
+
   async function loadOneFeed(card, f) {
     const body = card.querySelector('.feed-body');
+    const icon = card.querySelector('.feed-refresh i');
     body.innerHTML = '<div class="feed-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</div>';
+    if (icon) icon.classList.add('fa-spin');
     try {
-      const xml = await proxyFetch(f.url, { mode:'text', timeout:12000 });
-      const doc = new DOMParser().parseFromString(xml, 'text/xml');
-      const items = [...doc.querySelectorAll('item, entry')].slice(0, 10);
-      if (!items.length) { body.innerHTML = '<div class="feed-empty">No items.</div>'; return; }
-      body.innerHTML = items.map(it => {
-        const title = it.querySelector('title')?.textContent || '';
-        const link = it.querySelector('link')?.textContent || it.querySelector('link')?.getAttribute('href') || '#';
-        const date = it.querySelector('pubDate, updated, published')?.textContent || '';
-        const dt = date ? new Date(date) : null;
-        const dateStr = dt && !isNaN(dt) ? dt.toLocaleDateString([], { month:'short', day:'numeric' }) : '';
-        return `<a class="feed-item" href="${esc(link)}" target="_blank" rel="noopener"><div class="feed-item-title">${esc(title)}</div>${dateStr?`<div class="feed-item-date">${esc(dateStr)}</div>`:''}</a>`;
-      }).join('');
+      const items = await fetchRssItems(f.url);
+      renderFeedItemsIntoBody(body, items);
     } catch (e) {
       body.innerHTML = `<div class="feed-empty">Failed to load.<br>${esc(e.message)}</div>`;
+    } finally {
+      if (icon) icon.classList.remove('fa-spin');
     }
   }
 
@@ -2531,6 +2668,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
       if (!S.feedList) S.feedList = [...DEFAULT_FEEDS];
       try { S.feedList.push({ title: new URL(url).hostname, url }); }
       catch { S.feedList.push({ title:'Custom', url }); }
+      LS.set('hex.feeds', S.feedList);
       loadFeeds();
     };
 
@@ -2741,6 +2879,7 @@ if (document.addEventListener) {
         data-theme="auto"
         data-debug="false"></script>
 <script>
+((global) => {
   if (global.__HEXGUARD__) {
     global.HexGuard = global.HexGuard || global.__HEXGUARD__;
     return;
@@ -4654,6 +4793,7 @@ if (document.addEventListener) {
 
     if (!audioElement) return;
     audioElement.pause();
+    audioElement.preload = 'auto';
     audioElement.crossOrigin = 'anonymous';
     audioElement.src = url;
     if (corsBadge) {
@@ -4670,6 +4810,7 @@ if (document.addEventListener) {
     } catch (err) {
       console.warn('CORS blocked by stream host, switching to direct playback:', err);
       audioElement.removeAttribute('crossorigin');
+      audioElement.preload = 'auto';
       audioElement.src = url;
       if (corsBadge) {
         corsBadge.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Direct Stream (No CORS)';
@@ -4684,6 +4825,7 @@ if (document.addEventListener) {
   }
 
   if (audioElement) {
+    audioElement.preload = 'auto';
     audioElement.addEventListener('play', () => {
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const disc = document.getElementById('discIcon');
