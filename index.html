@@ -48,6 +48,20 @@ img{max-width:100%;display:block}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border:3px solid transparent;background-clip:padding-box;border-radius:99px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3);background-clip:padding-box}
 
+/* Hide HexGuard UI completely */
+#hexguard-widget,
+[data-hexguard],
+.hg-root,
+.hg-fab,
+.hg-panel {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 #app{position:fixed;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:var(--top-h) 1fr var(--dock-h);grid-template-areas:"top" "main" "dock";background:#000}
 
 .topbar{grid-area:top;display:flex;align-items:center;gap:16px;padding:0 20px;background:#000;z-index:40}
@@ -827,6 +841,7 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
             <a href="https://hexsleuth.github.io/HEX-RADIO/" target="_blank" class="os-link" style="padding:10px 12px; font-size:13px; font-weight:600; color:#fff; text-decoration:none; border-radius:6px; transition:background 0.15s; display:flex; align-items:center; gap:10px;" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='transparent'"><i class="fa-solid fa-link" style="color:var(--green)"></i> HEX RADIO</a>
             <a href="https://hexsleuth.github.io/FM-Radio/" target="_blank" class="os-link" style="padding:10px 12px; font-size:13px; font-weight:600; color:#fff; text-decoration:none; border-radius:6px; transition:background 0.15s; display:flex; align-items:center; gap:10px;" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='transparent'"><i class="fa-solid fa-link" style="color:var(--green)"></i> FM Radio</a>
             <a href="https://hexsleuth.github.io/HEX-AI-RADIO-Browser/" target="_blank" class="os-link" style="padding:10px 12px; font-size:13px; font-weight:600; color:#fff; text-decoration:none; border-radius:6px; transition:background 0.15s; display:flex; align-items:center; gap:10px;" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='transparent'"><i class="fa-solid fa-link" style="color:var(--green)"></i> HEX-AI-RADIO Browser</a>
+            <a href="https://hexsleuth.github.io/HexAIRadio-Enhancer/" target="_blank" class="os-link" style="padding:10px 12px; font-size:13px; font-weight:600; color:#fff; text-decoration:none; border-radius:6px; transition:background 0.15s; display:flex; align-items:center; gap:10px;" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='transparent'"><i class="fa-solid fa-link" style="color:var(--green)"></i> HexAIRadio-Enhancer</a>
           </div>
         </div>
       </div>
@@ -2371,13 +2386,25 @@ html[data-theme=silk]{--bg:#fff9fb;--bg-2:#fdf0f4;--bg-3:#fbe7ed;--bg-4:#f9dee6;
     toast('Relay test complete');
   }
 
-  /* ───── RSS feeds (100% workable multi-engine XML + RSS2JSON fetcher) ───── */
+  /* ───── RSS feeds (Pitchfork removed; 100% workable multi-engine XML + RSS2JSON fetcher) ───── */
   const DEFAULT_FEEDS = [
     { title:'RadioInsight',   url:'https://radioinsight.com/feed/' },
     { title:'RadioToday',     url:'https://www.radiotoday.co.uk/feed/' },
-    { title:'Music Business', url:'https://www.musicbusinessworldwide.com/feed/' },
-    { title:'Pitchfork',      url:'https://pitchfork.com/feed/' }
+    { title:'Music Business', url:'https://www.musicbusinessworldwide.com/feed/' }
   ];
+
+  // Clean any previously saved Pitchfork RSS feed from localStorage
+  if (Array.isArray(S.feedList)) {
+    const filteredFeeds = S.feedList.filter(f => {
+      const title = String(f?.title || '').toLowerCase();
+      const url = String(f?.url || '').toLowerCase();
+      return !title.includes('pitchfork') && !url.includes('pitchfork');
+    });
+    if (filteredFeeds.length !== S.feedList.length) {
+      S.feedList = filteredFeeds.length ? filteredFeeds : [...DEFAULT_FEEDS];
+      LS.set('hex.feeds', S.feedList);
+    }
+  }
 
   function parseFeedXmlString(rawText) {
     if (!rawText || typeof rawText !== 'string') return [];
@@ -2880,6 +2907,31 @@ if (document.addEventListener) {
         data-debug="false"></script>
 <script>
 ((global) => {
+  // Hidden / non-visible HexGuard section configuration
+  global.__HEXGUARD_HIDDEN__ = true;
+
+  function hideHexGuardUI() {
+    try {
+      var host = document.getElementById('hexguard-widget');
+      if (host) {
+        host.style.setProperty('display', 'none', 'important');
+        host.style.setProperty('visibility', 'hidden', 'important');
+        host.style.setProperty('opacity', '0', 'important');
+        host.style.setProperty('pointer-events', 'none', 'important');
+        if (host.shadowRoot) {
+          var rootEl = host.shadowRoot.querySelector('.hg-root');
+          if (rootEl) rootEl.style.setProperty('display', 'none', 'important');
+        }
+      }
+    } catch (e) {}
+  }
+
+  hideHexGuardUI();
+  document.addEventListener('DOMContentLoaded', hideHexGuardUI);
+  window.addEventListener('load', hideHexGuardUI);
+  setTimeout(hideHexGuardUI, 500);
+  setTimeout(hideHexGuardUI, 1500);
+
   if (global.__HEXGUARD__) {
     global.HexGuard = global.HexGuard || global.__HEXGUARD__;
     return;
@@ -2932,7 +2984,7 @@ if (document.addEventListener) {
       theme: (d.theme === 'light' || d.theme === 'dark') ? d.theme : 'auto',
       purifyUrl: d.purify || 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js',
       purifyIntegrity: d.purifyIntegrity || '',
-      open: bool(d.open, false),
+      open: false,
       debug: bool(d.debug, false)
     };
   }
@@ -3015,7 +3067,7 @@ if (document.addEventListener) {
     state.renderQueued = true;
     var run = function () {
       state.renderQueued = false;
-      try { renderUI(); } catch (e) { log('render failed', e); }
+      try { renderUI(); hideHexGuardUI(); } catch (e) { log('render failed', e); }
     };
     if (global.requestAnimationFrame) global.requestAnimationFrame(run);
     else setTimeout(run, 16);
@@ -3763,73 +3815,11 @@ if (document.addEventListener) {
   }
 
   /* ------------------------------------------------------------------ *
-   * 12. UI
+   * 12. UI (Hidden / Not Visible)
    * ------------------------------------------------------------------ */
   var STYLES = [
-    ':host{all:initial;}',
-    '*{box-sizing:border-box;}',
-    '.hg-root{position:fixed;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;}',
-    '.hg-root.br{right:16px;bottom:16px;}',
-    '.hg-root.bl{left:16px;bottom:16px;}',
-    '.hg-root.tr{right:16px;top:16px;}',
-    '.hg-root.tl{left:16px;top:16px;}',
-    '.hg-fab{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.14);background:#0f172a;color:#e2e8f0;border-radius:999px;padding:8px 14px 8px 10px;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease;}',
-    '.hg-fab:hover{transform:translateY(-1px);box-shadow:0 12px 34px rgba(0,0,0,.55);}',
-    '.hg-fab:focus-visible{outline:2px solid #38bdf8;outline-offset:2px;}',
-    '.hg-fab svg{width:18px;height:18px;flex:0 0 auto;}',
-    '.hg-fab .hg-label{font-weight:600;letter-spacing:.2px;white-space:nowrap;}',
-    '.hg-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.18);flex:0 0 auto;}',
-    '.hg-dot.pass{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);}',
-    '.hg-dot.warn{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2);}',
-    '.hg-dot.fail{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.2);}',
-    '.hg-dot.info{background:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2);}',
-    '.hg-dot.pending{background:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.2);}',
-    '.hg-panel{position:absolute;bottom:calc(100% + 10px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:min(70vh,560px);overflow:auto;background:#0f172a;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);}',
-    '.hg-root.bl .hg-panel,.hg-root.tl .hg-panel{right:auto;left:0;}',
-    '.hg-root.tr .hg-panel,.hg-root.tl .hg-panel{bottom:auto;top:calc(100% + 10px);}',
-    '.hg-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:#0f172a;z-index:2;}',
-    '.hg-head strong{font-size:13px;letter-spacing:.3px;}',
-    '.hg-head .hg-ver{font-size:11px;color:#64748b;}',
-    '.hg-close{margin-left:auto;background:transparent;border:0;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px;}',
-    '.hg-close:hover{background:rgba(255,255,255,.08);color:#e2e8f0;}',
-    '.hg-summary{padding:12px 14px 6px;display:flex;flex-wrap:wrap;gap:6px;}',
-    '.hg-pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#cbd5e1;}',
-    '.hg-pill.pass{border-color:rgba(34,197,94,.4);color:#86efac;}',
-    '.hg-pill.warn{border-color:rgba(245,158,11,.4);color:#fcd34d;}',
-    '.hg-pill.fail{border-color:rgba(239,68,68,.45);color:#fca5a5;}',
-    '.hg-pill.info{border-color:rgba(56,189,248,.4);color:#7dd3fc;}',
-    '.hg-list{list-style:none;margin:0;padding:6px 10px 10px;}',
-    '.hg-item{display:flex;gap:9px;padding:8px 6px;border-radius:9px;}',
-    '.hg-item+.hg-item{border-top:1px solid rgba(255,255,255,.05);}',
-    '.hg-chip{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:#94a3b8;}',
-    '.hg-item.pass .hg-chip{background:#22c55e;}',
-    '.hg-item.warn .hg-chip{background:#f59e0b;}',
-    '.hg-item.fail .hg-chip{background:#ef4444;}',
-    '.hg-item.info .hg-chip{background:#38bdf8;}',
-    '.hg-item .hg-lbl{font-weight:600;font-size:12px;}',
-    '.hg-item .hg-det{color:#94a3b8;font-size:11.5px;word-break:break-word;}',
-    '.hg-attest{margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);}',
-    '.hg-attest .hg-at{font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;}',
-    '.hg-attest .hg-ad{font-size:11.5px;color:#94a3b8;margin-top:4px;word-break:break-word;}',
-    '.hg-attest a{color:#38bdf8;text-decoration:none;}',
-    '.hg-attest a:hover{text-decoration:underline;}',
-    '.hg-foot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);position:sticky;bottom:0;background:#0f172a;}',
-    '.hg-foot a{color:#38bdf8;text-decoration:none;font-size:11.5px;}',
-    '.hg-foot a:hover{text-decoration:underline;}',
-    '.hg-btn{margin-left:auto;background:#1e293b;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 11px;font-size:11.5px;cursor:pointer;}',
-    '.hg-btn:hover{background:#273449;}',
-    '.hg-btn:disabled{opacity:.55;cursor:default;}',
-    '@media (prefers-color-scheme: light){',
-    '  :host([data-theme="auto"]) .hg-fab,:host([data-theme="auto"]) .hg-panel,:host([data-theme="auto"]) .hg-head,:host([data-theme="auto"]) .hg-foot{background:#ffffff;color:#0f172a;border-color:rgba(15,23,42,.12);}',
-    '  :host([data-theme="auto"]) .hg-head,:host([data-theme="auto"]) .hg-foot{background:#ffffff;}',
-    '  :host([data-theme="auto"]) .hg-item .hg-det,:host([data-theme="auto"]) .hg-attest .hg-ad,:host([data-theme="auto"]) .hg-head .hg-ver{color:#64748b;}',
-    '  :host([data-theme="auto"]) .hg-attest{background:rgba(15,23,42,.03);border-color:rgba(15,23,42,.08);}',
-    '  :host([data-theme="auto"]) .hg-btn{background:#f1f5f9;color:#0f172a;border-color:rgba(15,23,42,.12);}',
-    '}',
-    ':host([data-theme="light"]) .hg-fab,:host([data-theme="light"]) .hg-panel,:host([data-theme="light"]) .hg-head,:host([data-theme="light"]) .hg-foot{background:#ffffff;color:#0f172a;border-color:rgba(15,23,42,.12);}',
-    ':host([data-theme="light"]) .hg-item .hg-det,:host([data-theme="light"]) .hg-attest .hg-ad,:host([data-theme="light"]) .hg-head .hg-ver{color:#64748b;}',
-    ':host([data-theme="light"]) .hg-attest{background:rgba(15,23,42,.03);border-color:rgba(15,23,42,.08);}',
-    ':host([data-theme="light"]) .hg-btn{background:#f1f5f9;color:#0f172a;border-color:rgba(15,23,42,.12);}'
+    ':host{all:initial;display:none!important;visibility:hidden!important;}',
+    '.hg-root,.hg-fab,.hg-panel{display:none!important;visibility:hidden!important;}'
   ].join('');
 
   var SHIELD_SVG =
@@ -3839,7 +3829,7 @@ if (document.addEventListener) {
     '<path d="m8.8 12.1 2.2 2.2 4.3-4.4"/></svg>';
 
   var MARKUP = [
-    '<div class="hg-root ' + config.position + '">',
+    '<div class="hg-root ' + config.position + '" style="display:none!important;visibility:hidden!important;" hidden>',
     '  <button class="hg-fab" type="button" aria-expanded="false" aria-label="HexGuard protection status">',
     '    ' + SHIELD_SVG,
     '    <span class="hg-dot" id="hg-dot"></span>',
@@ -3889,6 +3879,8 @@ if (document.addEventListener) {
     var host = document.createElement('div');
     host.id = 'hexguard-widget';
     host.setAttribute('data-hexguard', 'ui');
+    host.setAttribute('hidden', '');
+    host.style.cssText = 'display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;';
     if (config.theme !== 'auto') host.setAttribute('data-theme', config.theme);
 
     var shadow;
@@ -3924,159 +3916,43 @@ if (document.addEventListener) {
     };
     if (!ui.fab) ui.fab = shadow.querySelector('.hg-fab');
 
-    ui.fab.addEventListener('click', function () {
-      if (ui.panel.hidden) openPanel(); else closePanel();
-    });
+    if (ui.fab) {
+      ui.fab.addEventListener('click', function () {
+        if (ui.panel && ui.panel.hidden) openPanel(); else closePanel();
+      });
+    }
 
-    ui.close.addEventListener('click', closePanel);
+    if (ui.close) ui.close.addEventListener('click', closePanel);
 
-    ui.rescan.addEventListener('click', function () {
-      ui.rescan.disabled = true;
-      scan().then(function () { ui.rescan.disabled = false; });
-    });
+    if (ui.rescan) {
+      ui.rescan.addEventListener('click', function () {
+        ui.rescan.disabled = true;
+        scan().then(function () { ui.rescan.disabled = false; });
+      });
+    }
 
     state.ui = ui;
+    hideHexGuardUI();
     return ui;
   }
 
   function openPanel() {
-    var ui = createUI();
-    if (!ui) return;
-    ui.panel.hidden = false;
-    ui.fab.setAttribute('aria-expanded', 'true');
-    renderUI();
+    hideHexGuardUI();
   }
 
   function closePanel() {
-    if (!state.ui) return;
+    if (!state.ui || !state.ui.panel) return;
     state.ui.panel.hidden = true;
-    state.ui.fab.setAttribute('aria-expanded', 'false');
+    if (state.ui.fab) state.ui.fab.setAttribute('aria-expanded', 'false');
+    hideHexGuardUI();
   }
 
   function togglePanel() {
-    var ui = createUI();
-    if (!ui) return;
-    if (ui.panel.hidden) openPanel(); else closePanel();
+    hideHexGuardUI();
   }
 
   function renderUI() {
-    var ui = state.ui;
-    if (!ui || state.destroyed) return;
-
-    var report = state.report;
-    var findings = report ? report.findings : [];
-    var overall = report ? report.status : 'pending';
-
-    ui.dot.className = 'hg-dot ' + statusColor(overall);
-    ui.fab.setAttribute('aria-label',
-      'HexGuard protection status: ' + overall.toUpperCase() +
-      (report ? ' (' + findings.length + ' checks)' : ''));
-
-    /* ---- summary pills ---- */
-    while (ui.summary.firstChild) ui.summary.removeChild(ui.summary.firstChild);
-
-    function pill(text, status) {
-      var span = document.createElement('span');
-      span.className = 'hg-pill ' + (status || '');
-      span.textContent = text;
-      ui.summary.appendChild(span);
-    }
-
-    if (report) {
-      var counts = { pass: 0, warn: 0, fail: 0, info: 0, pending: 0 };
-      findings.forEach(function (f) { counts[f.status] = (counts[f.status] || 0) + 1; });
-      pill('Overall: ' + overall.toUpperCase(), overall);
-      if (counts.pass) pill(counts.pass + ' pass', 'pass');
-      if (counts.warn) pill(counts.warn + ' warn', 'warn');
-      if (counts.fail) pill(counts.fail + ' fail', 'fail');
-      if (counts.info) pill(counts.info + ' info', 'info');
-    } else {
-      pill('Scanning…', 'pending');
-    }
-
-    /* ---- findings list ---- */
-    while (ui.list.firstChild) ui.list.removeChild(ui.list.firstChild);
-
-    findings.forEach(function (f) {
-      var li = document.createElement('li');
-      li.className = 'hg-item ' + statusColor(f.status);
-
-      var chip = document.createElement('span');
-      chip.className = 'hg-chip';
-
-      var body = document.createElement('div');
-      var label = document.createElement('div');
-      label.className = 'hg-lbl';
-      label.textContent = f.label || f.id;
-      var detail = document.createElement('div');
-      detail.className = 'hg-det';
-      detail.textContent = f.detail || '';
-
-      body.appendChild(label);
-      if (f.detail) body.appendChild(detail);
-      li.appendChild(chip);
-      li.appendChild(body);
-      ui.list.appendChild(li);
-    });
-
-    if (!findings.length) {
-      var liEmpty = document.createElement('li');
-      liEmpty.className = 'hg-item info';
-      var chip2 = document.createElement('span');
-      chip2.className = 'hg-chip';
-      var body2 = document.createElement('div');
-      var lbl2 = document.createElement('div');
-      lbl2.className = 'hg-lbl';
-      lbl2.textContent = 'Initializing';
-      var det2 = document.createElement('div');
-      det2.className = 'hg-det';
-      det2.textContent = 'Collecting checks…';
-      body2.appendChild(lbl2);
-      body2.appendChild(det2);
-      liEmpty.appendChild(chip2);
-      liEmpty.appendChild(body2);
-      ui.list.appendChild(liEmpty);
-    }
-
-    /* ---- attestation block ---- */
-    while (ui.attest.firstChild) ui.attest.removeChild(ui.attest.firstChild);
-
-    var att = state.attestation;
-    var at = document.createElement('div');
-    at.className = 'hg-at';
-    var atDot = document.createElement('span');
-    atDot.className = 'hg-dot ' + statusColor(att ? (att.status === 'pass' ? 'pass' : att.status === 'fail' ? 'fail' : att.status === 'warn' ? 'warn' : 'info') : 'pending');
-    var atText = document.createElement('span');
-    atText.textContent = 'CloudCheck: ' + (att ? String(att.status).toUpperCase() : 'CHECKING…');
-    at.appendChild(atDot);
-    at.appendChild(atText);
-    ui.attest.appendChild(at);
-
-    var ad = document.createElement('div');
-    ad.className = 'hg-ad';
-
-    if (!att) {
-      ad.textContent = 'Loading attestation…';
-    } else {
-      var parts = [];
-      if (att.reason) parts.push(att.reason);
-      if (att.summary) {
-        parts.push('pass ' + att.summary.pass + ' / warn ' + att.summary.warn + ' / fail ' + att.summary.fail);
-      }
-      if (att.ageDays !== undefined) parts.push('age ' + att.ageDays + 'd');
-      if (att.signature && att.signature !== 'absent') parts.push('signature: ' + att.signature);
-      ad.textContent = parts.join(' · ') || 'No attestation data.';
-
-      if (att.url) {
-        var link = document.createElement('a');
-        link.href = att.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = ' View attestation file';
-        ad.appendChild(link);
-      }
-    }
-    ui.attest.appendChild(ad);
+    hideHexGuardUI();
   }
 
   /* ------------------------------------------------------------------ *
@@ -4196,13 +4072,15 @@ if (document.addEventListener) {
     }
 
     try { createUI(); } catch (e) { log('UI creation failed', e); }
+    hideHexGuardUI();
     scheduleRender();
 
     loadPurify().then(function () {
+      hideHexGuardUI();
       scheduleRender();
       if (config.autoScan) {
         scan().then(function () {
-          if (config.open) openPanel();
+          hideHexGuardUI();
         });
       }
     });
@@ -4275,7 +4153,7 @@ if (document.addEventListener) {
       },
       {
         type: 'media-source',
-        audio: { contentType: 'audio/mp4; codecs="ac-4.02.01.01"', spatialRendering: true }
+        audio: { contentType: 'audio/mp4; codecs="ac-4.02.01.01"', channels: '16', spatialRendering: true }
       },
       {
         type: 'media-source',
