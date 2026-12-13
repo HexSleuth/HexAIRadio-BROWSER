@@ -7,6 +7,21 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="HEXAIRADIO-BROWSER — Discover, share and listen to chart radio stations from all over the world.">
 <title>HEXAIRADIO-BROWSER</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#ff0000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HEXStore">
+<link rel="apple-touch-icon" href="./AppIcon.appiconset/Icon-App-60x60@3x.png">
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(console.warn);
+  });
+}
+</script>
 <script defer src="sw.js" ></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FELJHJJ66X"></script>
 <script>
