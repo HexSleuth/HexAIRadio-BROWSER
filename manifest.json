@@ -1,0 +1,65 @@
+{
+  "name": "HexAIRadio-BROWSER",
+  "short_name": "HEXStore",
+  "description": "HexAIRadio-BROWSER — a fast, installable Progressive Web App storefront.",
+  "id": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
+  "start_url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
+  "scope": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
+  "display": "browser",
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "theme_color": "#ff0000",
+  "background_color": "#000000",
+  "categories": [
+    "shopping",
+    "lifestyle",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "./android/mipmap-xxxhdpi/ic_launcher.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android/play_store_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android/play_store_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse store",
+      "short_name": "Store",
+      "url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/#store",
+      "icons": [
+        {
+          "src": "./android/mipmap-xxxhdpi/ic_launcher.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Icon Builder",
+      "short_name": "Icons",
+      "url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/#icon-builder",
+      "icons": [
+        {
+          "src": "./android/mipmap-xxxhdpi/ic_launcher.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
