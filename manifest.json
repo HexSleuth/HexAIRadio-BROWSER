@@ -5,7 +5,7 @@
   "id": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
   "start_url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
   "scope": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
-  "display": "browser",
+  "display": "standalone",
   "orientation": "any",
   "lang": "en",
   "dir": "ltr",
