@@ -1,18 +1,27 @@
 {
-  "id": "/HexAIRadio-BROWSER/",
   "name": "HEXAIRADIO-BROWSER",
-  "short_name": "HexAIRadio",
-  "description": "Discover, share, and listen to live chart, AM, and FM radio stations from all over the world in lag-free HD audio.",
-  "start_url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/?source=pwa",
-  "scope": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
+  "short_name": "HEXStore",
+  "description": "Discover, share and listen to chart radio stations from all over the world with lag-free HD audio and theme-synced PWA install support.",
+  "id": "https://hexsleuth.github.io/HexAIRadio-BROWSER/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "any",
-  "dir": "ltr",
-  "lang": "en",
-  "theme_color": "#000000",
   "background_color": "#000000",
-  "categories": ["music", "entertainment", "news"],
+  "theme_color": "#1DB954",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "music",
+    "entertainment",
+    "news"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -22,66 +31,41 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-192.png",
+      "src": "https://raw.githubusercontent.com/HexSleuth/HexAIRadio-BROWSER/main/Avatar.gif",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/gif",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icons/icon-512.png",
+      "src": "https://raw.githubusercontent.com/HexSleuth/HexAIRadio-BROWSER/main/Avatar.gif",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/gif",
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Top Charts",
+      "name": "Trending Charts",
       "short_name": "Charts",
-      "description": "Open live worldwide trending radio charts",
-      "url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/?view=charts",
+      "description": "Open worldwide live radio charts",
+      "url": "./?view=charts",
       "icons": [
         {
-          "src": "./icons/shortcut-charts-96.png",
-          "sizes": "96x96",
+          "src": "./AppIcon.appiconset/Icon-App-60x60@3x.png",
+          "sizes": "180x180",
           "type": "image/png"
         }
       ]
     },
     {
-      "name": "Browse Countries",
-      "short_name": "Browse",
-      "description": "Explore radio stations by country and genre",
-      "url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/?view=browse",
+      "name": "HexSleuth FM Radio",
+      "short_name": "FM Tuner",
+      "description": "Tune directly into live FM & AI Radio",
+      "url": "./?modal=radio",
       "icons": [
         {
-          "src": "./icons/shortcut-browse-96.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Tune Random FM",
-      "short_name": "FM Tune",
-      "description": "Open HexSleuth AI Radio tuner",
-      "url": "https://hexsleuth.github.io/HexAIRadio-BROWSER/?action=tune",
-      "icons": [
-        {
-          "src": "./icons/shortcut-radio-96.png",
-          "sizes": "96x96",
+          "src": "./AppIcon.appiconset/Icon-App-60x60@3x.png",
+          "sizes": "180x180",
           "type": "image/png"
         }
       ]
