@@ -1004,10 +1004,6 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
         <p class="proxy-intro" style="margin-bottom:14px"><b>HEXAIRADIO-BROWSER</b> is a lightweight, client-side web radio player designed to discover, stream, and explore live chart, AM, and FM radio stations from across the globe.</p>
         <div class="about-meta-list">
           <div class="about-meta-item">
-            <span>Current Location</span>
-            <b id="about-location">Suri, West Bengal, India</b>
-          </div>
-          <div class="about-meta-item">
             <span>Multi-Relay Failover</span>
             <b id="about-failover">Active · 9 Relays + Station Fallback</b>
           </div>
@@ -1282,13 +1278,12 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     const greet = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night';
     const time = now.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true });
     const dateStr = now.toLocaleDateString([], { weekday:'long', year:'numeric', month:'short', day:'numeric' });
-    const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
     const el = $('#greeting');
     if (el) el.textContent = greet;
     const clockEl = $('#greeting-clock');
     if (clockEl) clockEl.textContent = time;
     const dateEl = $('#greeting-date');
-    if (dateEl) dateEl.textContent = `${dateStr} · ${tzName}`;
+    if (dateEl) dateEl.textContent = dateStr;
   }
 
   function updateAboutTelemetry() {
@@ -1299,11 +1294,6 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       failoverEl.textContent = okCount > 0
         ? `Active · ${okCount}/${totalRelays} Relays Online + Failover`
         : `Active · ${totalRelays} Relays + Station Fallback`;
-    }
-    const locEl = $('#about-location');
-    if (locEl && !locEl.dataset.custom) {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
-      locEl.textContent = `Suri, West Bengal, India (${tz})`;
     }
   }
 
