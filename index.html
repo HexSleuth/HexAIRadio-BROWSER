@@ -128,9 +128,53 @@ img{max-width:100%;display:block}
 .view[hidden]{display:none}
 @media (max-width:720px){.view{padding:16px 16px 32px}}
 
+/* Realtime Greeting Card */
+.greeting-card{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:16px 24px;
+  align-items:center;
+  padding:22px 24px;
+  border-radius:16px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--green) 18%, transparent), transparent 62%),
+    linear-gradient(145deg, var(--bg-4), var(--bg-2));
+  border:1px solid var(--border-2);
+  box-shadow:0 14px 36px rgba(0,0,0,.35);
+  margin-bottom:20px;
+}
+.greeting-card-main{min-width:0}
+.greeting-card-side{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:6px;
+  text-align:right;
+  flex:0 0 auto;
+}
+.greeting-clock{
+  font-size:24px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;
+  color:var(--green-hi);
+  font-family:"Courier New",ui-monospace,monospace;
+}
+.greeting-date{
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--muted);
+}
+@media (max-width:760px){
+  .greeting-card{grid-template-columns:1fr;padding:16px 18px}
+  .greeting-card-side{align-items:flex-start;text-align:left}
+  .greeting-clock{font-size:20px}
+}
+
 .greeting{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
-.tagline{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:22px;max-width:620px}
-@media (max-width:720px){.greeting{font-size:22px}.tagline{font-size:13px;margin-bottom:16px}}
+.tagline{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:0;max-width:720px}
+@media (max-width:720px){.greeting{font-size:22px}.tagline{font-size:13px}}
 
 .section{margin-bottom:40px}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;gap:14px}
@@ -394,6 +438,11 @@ img.gif-safe{image-rendering:auto;-webkit-user-drag:none;user-select:none;pointe
 .fa-card.amber i{background:rgba(240,180,41,.16);color:var(--amber)}
 .fa-card.red i{background:rgba(255,92,92,.16);color:var(--red)}
 
+.about-meta-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:8px 0 14px}
+.about-meta-item{padding:11px 13px;border-radius:10px;background:rgba(128,128,128,.06);border:1px solid var(--border);font-size:12px}
+.about-meta-item span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.about-meta-item b{color:var(--text);font-size:12.5px}
+
 .about-src-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;margin-top:6px;display:flex;align-items:center;gap:8px}
 .about-src-title i{color:var(--green)}
 .about-src-list{display:flex;flex-wrap:wrap;gap:6px}
@@ -556,12 +605,12 @@ html[data-theme] #search-input:focus{border-color:var(--text)}
 html[data-theme] .tab{color:var(--text)}
 html[data-theme] .tab.active{background:var(--text);color:var(--bg)}
 html[data-theme] .chip-btn{color:var(--text)}
-html[data-theme] .chip-btn.active{background:var(--green);color:var(--bg)}
+html[data-theme] .chip-btn.active{background:var(--green);color:#000}
 html[data-theme] .btn{color:var(--text)}
 html[data-theme] .btn:hover{background:var(--hover)}
-html[data-theme] .btn-primary{color:var(--bg)}
+html[data-theme] .btn-primary{color:#000}
 html[data-theme] .btn-ghost{color:var(--text)}
-html[data-theme] .btn-hero{color:var(--bg)}
+html[data-theme] .btn-hero{color:#000}
 html[data-theme] .play-btn{background:var(--text);color:var(--bg)}
 html[data-theme] .progress{background:rgba(128,128,128,.4)}
 html[data-theme] .progress-fill{background:var(--text)}
@@ -656,12 +705,20 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   <main id="main">
 
     <section class="view" id="view-home">
-      <h1 class="greeting" id="greeting">Good evening</h1>
-      <p class="tagline">
-        Discover, share, and listen to chart radio stations from all over the world.
-        Find the best free chart Internet radio, AM and FM stations, and live web radio stations —
-        routed through an unlimited, digital music service that gives you access to millions of songs.
-      </p>
+      <div class="greeting-card" id="greeting-card">
+        <div class="greeting-card-main">
+          <h1 class="greeting" id="greeting">Good morning</h1>
+          <p class="tagline">
+            Discover, share, and listen to chart radio stations from all over the world.
+            Find the best free chart Internet radio, AM and FM stations, and live web radio stations —
+            routed through an unlimited, digital music service that gives you access to millions of songs.
+          </p>
+        </div>
+        <div class="greeting-card-side">
+          <div class="greeting-clock" id="greeting-clock">--:--:--</div>
+          <div class="greeting-date" id="greeting-date">Loading date…</div>
+        </div>
+      </div>
 
       <div class="tabs" id="tabs"></div>
 
@@ -826,7 +883,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     <button class="icon-btn" data-close="proxy-panel" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="proxy-body">
-    <p class="proxy-intro"><b>Unlimited, cost-free</b> public CORS relays + HTTP-to-HTTPS stream bypass. HEXAIRADIO-BROWSER tries direct first, then relays and bypass bridges so HTTP/HTTPS streams stay lag-free.</p>
+    <p class="proxy-intro"><b>Unlimited, cost-free</b> public CORS relays + HTTP-to-HTTPS stream bypass + station failover. HEXAIRADIO-BROWSER tries direct first, then relays and bypass bridges so restricted stations keep playing.</p>
     <div class="proxy-actions">
       <button class="btn btn-primary btn-sm" id="btn-proxy-refresh"><i class="fa-solid fa-rotate"></i> Refresh &amp; Test All</button>
     </div>
@@ -945,10 +1002,20 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       <div class="stab-pane" id="stab-about" hidden>
         <div class="settings-section-title"><i class="fa-solid fa-tower-broadcast"></i> About HEXAIRADIO-BROWSER</div>
         <p class="proxy-intro" style="margin-bottom:14px"><b>HEXAIRADIO-BROWSER</b> is a lightweight, client-side web radio player designed to discover, stream, and explore live chart, AM, and FM radio stations from across the globe.</p>
+        <div class="about-meta-list">
+          <div class="about-meta-item">
+            <span>Current Location</span>
+            <b id="about-location">Suri, West Bengal, India</b>
+          </div>
+          <div class="about-meta-item">
+            <span>Multi-Relay Failover</span>
+            <b id="about-failover">Active · 9 Relays + Station Fallback</b>
+          </div>
+        </div>
         <div class="fa-grid">
           <div class="fa-card"><i class="fa-solid fa-tower-broadcast"></i> Live FM &amp; AM</div>
           <div class="fa-card violet"><i class="fa-solid fa-globe"></i> Worldwide</div>
-          <div class="fa-card amber"><i class="fa-solid fa-bolt"></i> Instant tuning</div>
+          <div class="fa-card amber"><i class="fa-solid fa-bolt"></i> Crystal HD Audio</div>
           <div class="fa-card"><i class="fa-solid fa-shield-halved"></i> HTTP/HTTPS Bypass</div>
           <div class="fa-card violet"><i class="fa-solid fa-mobile-screen-button"></i> PWA Ready</div>
           <div class="fa-card amber"><i class="fa-solid fa-music"></i> Top charts</div>
@@ -959,7 +1026,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
         <div class="about-src-list" style="margin-top:8px">
           <span>radio-browser.info</span>
         </div>
-        <p class="modal-fine" style="margin-top:14px"> <strong>HexAIRadio-BROWSER</strong> Version 3.1 · Built for the open web ·<strong> Developed By  𓋹•HexSleuth•𓃠.</strong></p>
+        <p class="modal-fine" style="margin-top:14px"> <strong>HexAIRadio-BROWSER</strong> Version 3.4 · Built for the open web ·<strong> Developed By  𓋹•HexSleuth•𓃠.</strong></p>
       </div>
 
     </div>
@@ -989,9 +1056,15 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   const NOTIF_ICON = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="%234b6bfb"/><text x="50" y="60" text-anchor="middle" font-size="50" fill="white">🎵</text></svg>';
 
   const isGifUrl = u => /\.gif(\?|#|$)/i.test(String(u || ''));
+  const toHttpsUrl = u => {
+    const s = String(u || '').trim();
+    if (!s) return '';
+    if (/^http:\/\//i.test(s)) return s.replace(/^http:\/\//i, 'https://');
+    return s;
+  };
   const gifFor = track => {
     if (!track) return ART;
-    if (track.favicon && isGifUrl(track.favicon)) return track.favicon;
+    if (track.favicon && isGifUrl(track.favicon)) return toHttpsUrl(track.favicon);
     return ART;
   };
   const buildArtworkList = track => {
@@ -1001,8 +1074,9 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       out.push({ src: gif, sizes: '512x512', type: 'image/gif' });
       out.push({ src: gif, sizes: '256x256', type: 'image/gif' });
     }
-    if (track && track.favicon && track.favicon !== gif && /^https?:\/\//.test(track.favicon)) {
-      out.push({ src: track.favicon, sizes: '256x256' });
+    const safeFav = toHttpsUrl(track?.favicon);
+    if (safeFav && safeFav !== gif && /^https:\/\//.test(safeFav)) {
+      out.push({ src: safeFav, sizes: '256x256' });
     }
     return out;
   };
@@ -1044,37 +1118,32 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   /* ───── HTTP <-> HTTPS Bypass & Stream Helpers ───── */
   function bypassProtocol(url) {
     const raw = String(url || '').trim();
-    if (!raw) return '';
-    if (location.protocol === 'https:' && /^http:\/\//i.test(raw)) {
-      const httpsCandidate = raw.replace(/^http:\/\//i, 'https://');
-      return {
-        primary: httpsCandidate,
-        candidates: [
-          httpsCandidate,
-          'https://corsproxy.io/?url=' + encodeURIComponent(raw),
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(raw),
-          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(raw),
-          'https://cors.eu.org/' + raw,
-          'https://corsproxy.io/?url=' + encodeURIComponent(httpsCandidate),
-          raw
-        ]
-      };
+    if (!raw) return { primary:'', candidates:[] };
+    const isHttp = /^http:\/\//i.test(raw);
+    const httpsCandidate = isHttp ? raw.replace(/^http:\/\//i, 'https://') : raw;
+    const candidates = [
+      httpsCandidate,
+      'https://corsproxy.io/?url=' + encodeURIComponent(raw),
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(raw),
+      'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(raw),
+      'https://cors.eu.org/' + raw,
+      'https://thingproxy.freeboard.io/fetch/' + raw,
+      'https://yacdn.org/proxy/' + raw,
+      'https://cors.isomorphic-git.org/' + raw
+    ];
+    if (isHttp && httpsCandidate !== raw) {
+      candidates.push(
+        'https://corsproxy.io/?url=' + encodeURIComponent(httpsCandidate),
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(httpsCandidate)
+      );
     }
-    return {
-      primary: raw,
-      candidates: [
-        raw,
-        'https://corsproxy.io/?url=' + encodeURIComponent(raw),
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent(raw),
-        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(raw),
-        'https://cors.eu.org/' + raw
-      ]
-    };
+    if (location.protocol !== 'https:') candidates.push(raw);
+    return { primary: httpsCandidate, candidates: [...new Set(candidates)] };
   }
 
   /* ───── proxy pool ───── */
   const PROXIES = [
-    { name:'Direct',          direct:true, build:u=>u },
+    { name:'Direct',          direct:true, build:u=>toHttpsUrl(u) },
     { name:'corsproxy.io',    build:u=>'https://corsproxy.io/?url='+encodeURIComponent(u) },
     { name:'AllOrigins-raw',  build:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u) },
     { name:'AllOrigins-JSON', build:u=>'https://api.allorigins.win/get?url='+encodeURIComponent(u), wrap:'allorigins' },
@@ -1082,7 +1151,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     { name:'cors.eu.org',     build:u=>'https://cors.eu.org/'+u },
     { name:'ThingProxy',      build:u=>'https://thingproxy.freeboard.io/fetch/'+u },
     { name:'yacdn',           build:u=>'https://yacdn.org/proxy/'+u },
-    { name:'r.jina.ai',       build:u=>'https://r.jina.ai/'+u, jina:true },
+    { name:'r.jina.ai',       build:u=>'https://r.jina.ai/'+toHttpsUrl(u), jina:true },
     { name:'cors.isomorphic', build:u=>'https://cors.isomorphic-git.org/'+u }
   ];
 
@@ -1144,7 +1213,9 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     'https://de1.api.radio-browser.info',
     'https://all.api.radio-browser.info',
     'https://de2.api.radio-browser.info',
-    'https://at1.api.radio-browser.info'
+    'https://at1.api.radio-browser.info',
+    'https://nl1.api.radio-browser.info',
+    'https://fr1.api.radio-browser.info'
   ];
   async function rb(path) {
     let lastErr;
@@ -1178,7 +1249,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     list.forEach(st => {
       const card = document.createElement('div');
       card.className = 'card';
-      const icon = st.favicon || '';
+      const icon = toHttpsUrl(st.favicon || '');
       card.innerHTML = `
         <div class="card-art">
           ${liveBadge(st)}
@@ -1204,13 +1275,36 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     $('#main').scrollTop = 0;
   }
 
+  /* ───── Realtime Greeting Card with Date & Timestamp ───── */
   function updateGreeting() {
     const now = new Date();
     const h = now.getHours();
     const greet = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night';
     const time = now.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true });
+    const dateStr = now.toLocaleDateString([], { weekday:'long', year:'numeric', month:'short', day:'numeric' });
+    const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
     const el = $('#greeting');
-    if (el) el.innerHTML = `${greet} <span style="color:var(--muted);font-weight:400;font-size:.62em;margin-left:12px;letter-spacing:.02em;font-variant-numeric:tabular-nums">${time}</span>`;
+    if (el) el.textContent = greet;
+    const clockEl = $('#greeting-clock');
+    if (clockEl) clockEl.textContent = time;
+    const dateEl = $('#greeting-date');
+    if (dateEl) dateEl.textContent = `${dateStr} · ${tzName}`;
+  }
+
+  function updateAboutTelemetry() {
+    const okCount = Object.values(S.proxyHealth).filter(v => v === 'ok').length;
+    const totalRelays = PROXIES.length - 1;
+    const failoverEl = $('#about-failover');
+    if (failoverEl) {
+      failoverEl.textContent = okCount > 0
+        ? `Active · ${okCount}/${totalRelays} Relays Online + Failover`
+        : `Active · ${totalRelays} Relays + Station Fallback`;
+    }
+    const locEl = $('#about-location');
+    if (locEl && !locEl.dataset.custom) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      locEl.textContent = `Suri, West Bengal, India (${tz})`;
+    }
   }
 
   /* ───── media session & notifications ───── */
@@ -1505,9 +1599,9 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   const webappEQ = new WebAppEQ(audio);
   const visualizer = new AudioVisualizer('eq-canvas');
 
-  /* ───── Lag-Free HD Audio + HTTP/HTTPS Bypass Engine ───── */
+  /* ───── Lag-Free HD Audio + HTTP/HTTPS & Restriction Bypass Engine ───── */
   const STREAM_PROXIES = [
-    { name:'Direct',     build:u=>u },
+    { name:'Direct',     build:u=>toHttpsUrl(u) },
     { name:'corsproxy',  build:u=>'https://corsproxy.io/?url='+encodeURIComponent(u) },
     { name:'allorigins', build:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u) },
     { name:'codetabs',   build:u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u) },
@@ -1570,7 +1664,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       audio.src = url;
       if (webappEQ.initialized && webappEQ.ctx?.state === 'suspended') webappEQ.ctx.resume().catch(()=>{});
       audio.play().catch(() => {});
-      const timer = setTimeout(() => finish(false), 7500);
+      const timer = setTimeout(() => finish(false), 7000);
     });
   }
 
@@ -1603,12 +1697,12 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
         hls.on(Hls.Events.ERROR, (e, data) => { if (data.fatal) finish(false); });
         hls.loadSource(url);
         hls.attachMedia(audio);
-        setTimeout(() => finish(false), 8500);
+        setTimeout(() => finish(false), 8000);
       } catch { resolve(false); }
     });
   }
 
-  async function tryStream() {
+  async function tryStream(allowStationFailover = true) {
     if (!S.streamBase) return;
     let base = S.streamBase;
     if (detectStreamType(base) === 'playlist') {
@@ -1646,6 +1740,21 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
         return;
       }
     }
+
+    if (allowStationFailover && S.streamTries < 3) {
+      S.streamTries += 1;
+      const pool = (S.stations && S.stations.length ? S.stations : S.queue).filter(x => x && x.stationuuid !== S.station?.stationuuid);
+      if (pool.length) {
+        const fallback = pool[Math.floor(Math.random() * Math.min(pool.length, 12))];
+        toast(`Stream restricted — bypassing to ${fallback.name}`);
+        S.station = fallback;
+        S.streamBase = fallback.url_resolved || fallback.url;
+        updateDock(); updateStationView();
+        await tryStream(true);
+        return;
+      }
+    }
+
     setStatus('Stream unavailable','err');
     toast('Could not reach this station');
     S.playing = false;
@@ -1672,7 +1781,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     const idx = S.queue.findIndex(x => x.stationuuid === st.stationuuid);
     if (idx >= 0) S.qIdx = idx;
     else { S.queue.push(st); S.qIdx = S.queue.length - 1; }
-    await tryStream();
+    await tryStream(true);
   }
 
   function nextStation() {
@@ -1717,7 +1826,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   audio.addEventListener('playing', () => { clearStallRecovery(); setStatus('Playing · Crystal HD'); });
   audio.addEventListener('ended', () => {
     clearStallRecovery();
-    if (S.repeat === 'one') tryStream();
+    if (S.repeat === 'one') tryStream(true);
     else if (S.queue.length > 1 || S.repeat === 'all') nextStation();
   });
 
@@ -1733,7 +1842,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     $('#dock-title').textContent = st ? st.name : 'HEXAIRADIO-BROWSER';
     $('#dock-artist').textContent = st ? (st.country || 'Live radio') : 'Pick a station to start listening';
     const img = $('#dock-art-img');
-    img.src = st?.favicon || ART;
+    img.src = toHttpsUrl(st?.favicon) || ART;
     img.style.display = 'block';
     img.referrerPolicy = 'no-referrer';
     img.decoding = 'async';
@@ -1747,14 +1856,14 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     $('#st-title').textContent = st.name;
     $('#st-meta').innerHTML = `<b>${esc(st.country || 'Worldwide')}</b> · ${esc(st.tags || 'Radio')} · ${st.bitrate ? st.bitrate + ' kbps' : 'Live'}`;
     const art = $('#st-art');
-    art.src = st.favicon || ART;
+    art.src = toHttpsUrl(st.favicon) || ART;
     art.referrerPolicy = 'no-referrer';
     art.decoding = 'async';
     art.className = 'gif-safe';
     art.style.display = 'block';
     art.onerror = function() { this.onerror=null; this.src = ART; };
     const site = $('#st-site');
-    if (st.homepage) { site.href = st.homepage; site.hidden = false; } else site.hidden = true;
+    if (st.homepage) { site.href = toHttpsUrl(st.homepage); site.hidden = false; } else site.hidden = true;
     const list = $('#st-list');
     if (S.queue.length) {
       const start = Math.max(0, S.queue.length - 8);
@@ -1763,7 +1872,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
         <div class="tl-row" data-idx="${start + i}">
           <div class="tl-num">${start + i + 1}</div>
           <div class="tl-main">
-            <div class="tl-art"><img src="${esc(q.favicon || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div>
+            <div class="tl-art"><img src="${esc(toHttpsUrl(q.favicon) || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div>
             <div class="tl-info"><div class="tl-title">${esc(q.name)}</div><div class="tl-artist">${esc(q.country||'')}</div></div>
           </div>
           <div class="tl-album">${esc((q.tags||'').split(',')[0]||'')}</div>
@@ -1822,7 +1931,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       list.innerHTML = data.map((st, i) => `
         <div class="chart-row" data-i="${i}">
           <div class="chart-rank">${i+1}</div>
-          <div class="chart-art"><img src="${esc(st.favicon || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div>
+          <div class="chart-art"><img src="${esc(toHttpsUrl(st.favicon) || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div>
           <div class="chart-main"><div class="chart-title">${esc(st.name)}</div><div class="chart-artist">${esc(st.country || '')} · ${esc((st.tags||'').split(',')[0]||'Radio')}</div></div>
           <button class="chart-go" aria-label="Play"><i class="fa-solid fa-play"></i></button>
         </div>`).join('');
@@ -2171,9 +2280,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       }
     });
 
-    btnDismiss?.addEventListener('click', () => {
-      banner.hidden = true;
-    });
+    btnDismiss?.addEventListener('click', () => { banner.hidden = true; });
 
     window.addEventListener('appinstalled', () => {
       banner.hidden = true;
@@ -2192,7 +2299,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       const row = document.createElement('div');
       row.className = 'proxy-row' + (h === 'bad' ? ' off' : '');
       row.innerHTML = `<span class="proxy-dot ${h === 'ok' ? 'ok' : h === 'bad' ? 'bad' : ''}"></span><span class="proxy-name">${esc(p.name)}</span><span class="proxy-lat">${h === 'ok' ? 'OK' : h === 'bad' ? 'FAIL' : '—'}</span>`;
-      row.onclick = () => { S.proxyHealth[p.name] = S.proxyHealth[p.name] === 'bad' ? '' : 'bad'; renderProxyList(); };
+      row.onclick = () => { S.proxyHealth[p.name] = S.proxyHealth[p.name] === 'bad' ? '' : 'bad'; renderProxyList(); updateAboutTelemetry(); };
       list.appendChild(row);
     });
     const stats = $('#proxy-stats');
@@ -2201,6 +2308,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       const bad = Object.values(S.proxyHealth).filter(v => v === 'bad').length;
       stats.innerHTML = `<span class="chip"><b>${PROXIES.length - 1}</b> relays</span><span class="chip"><b>${ok}</b> online</span><span class="chip"><b>${bad}</b> failed</span>`;
     }
+    updateAboutTelemetry();
   }
   async function testAllProxies() {
     setStatus('Testing relays…','busy');
@@ -2241,7 +2349,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   }
   async function fetchRssItems(feedUrl) {
     try { const xml = await proxyFetch(feedUrl, { mode:'text', timeout:11000 }); const items = parseFeedXmlString(xml); if (items.length) return items; } catch {}
-    const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feedUrl));
+    const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(toHttpsUrl(feedUrl)));
     if (res.ok) {
       const data = await res.json();
       if (data?.status === 'ok' && Array.isArray(data.items)) return data.items.slice(0,10).map(it => ({ title: it.title, link: it.link, date: it.pubDate }));
@@ -2260,7 +2368,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       card.querySelector('.feed-refresh').onclick = e => { e.stopPropagation(); loadFeeds(); };
       grid.appendChild(card);
       fetchRssItems(f.url).then(items => {
-        body.innerHTML = items.map(it => `<a class="feed-item" href="${esc(/^https?:\/\//i.test(it.link)?it.link:'#')}" target="_blank" rel="noopener noreferrer"><div class="feed-item-title">${esc(it.title)}</div></a>`).join('');
+        body.innerHTML = items.map(it => `<a class="feed-item" href="${esc(/^https?:\/\//i.test(it.link)?toHttpsUrl(it.link):'#')}" target="_blank" rel="noopener noreferrer"><div class="feed-item-title">${esc(it.title)}</div></a>`).join('');
       }).catch(e => { body.innerHTML = `<div class="feed-empty">Failed to load.<br>${esc(e.message)}</div>`; });
     });
   }
@@ -2339,6 +2447,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
 
     initPwaInstallNotification();
     applyVolume(); bindVolume(); bindSearch();
+    updateAboutTelemetry();
 
     $('#btn-home').onclick = () => { $('#grid-title').textContent = 'Chart radio stations'; loadHome(); showView('home'); };
     $('#btn-charts').onclick = () => { showView('charts'); loadCharts(); };
@@ -2376,7 +2485,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
     $('#st-play').onclick = togglePlay;
     $('#st-share').onclick = async () => {
       if (!S.station) return;
-      const url = S.station.homepage || S.station.url_resolved || S.station.url;
+      const url = toHttpsUrl(S.station.homepage || S.station.url_resolved || S.station.url);
       try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
     };
     const toggleFav = () => {
@@ -2395,11 +2504,11 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       const p = $('#queue-panel'); p.hidden = !p.hidden;
       const body = $('#queue-body');
       if (!S.queue.length) { body.innerHTML = `<div class="side-empty">No history yet. Play a station first.</div>`; return; }
-      body.innerHTML = S.queue.map((q, i) => `<div class="queue-item${i === S.qIdx ? ' current' : ''}" data-i="${i}"><div class="queue-art"><img src="${esc(q.favicon || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div><div class="queue-meta"><div class="queue-title">${esc(q.name)}</div><div class="queue-sub">${esc(q.country||'')}</div></div></div>`).join('');
+      body.innerHTML = S.queue.map((q, i) => `<div class="queue-item${i === S.qIdx ? ' current' : ''}" data-i="${i}"><div class="queue-art"><img src="${esc(toHttpsUrl(q.favicon) || ART)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="gif-safe" onerror="this.onerror=null;this.src='${ART}';"></div><div class="queue-meta"><div class="queue-title">${esc(q.name)}</div><div class="queue-sub">${esc(q.country||'')}</div></div></div>`).join('');
       body.querySelectorAll('.queue-item').forEach(r => r.onclick = () => playStation(S.queue[+r.dataset.i]));
     };
 
-    $('#btn-settings').onclick = () => { openModal('settings-modal'); loadFeeds(); };
+    $('#btn-settings').onclick = () => { openModal('settings-modal'); updateAboutTelemetry(); loadFeeds(); };
     $('#net-pill').onclick = () => { openModal('proxy-panel'); renderProxyList(); };
 
     $$('.stab').forEach(t => t.onclick = () => {
@@ -2408,6 +2517,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       $$('.stab-pane').forEach(p => p.hidden = true);
       const p = $('#stab-' + t.dataset.stab); if (p) p.hidden = false;
       if (t.dataset.stab === 'feeds') loadFeeds();
+      if (t.dataset.stab === 'about') updateAboutTelemetry();
     });
 
     $('#btnApplyCustom').onclick = () => {
@@ -2446,7 +2556,7 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
       });
       $('#btn-station-source')?.addEventListener('click', e => {
         e.preventDefault();
-        if (S.station) window.open(S.station.homepage || S.station.url_resolved || S.station.url, '_blank');
+        if (S.station) window.open(toHttpsUrl(S.station.homepage || S.station.url_resolved || S.station.url), '_blank', 'noopener,noreferrer');
         else toast('No station currently loaded');
         menuOpen.style.display = 'none';
       });
@@ -2480,6 +2590,602 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
 
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();
+</script>
+<script>
+// Disable right-click
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function ctrlShiftKey(e, keyCode) {
+  return e.ctrlKey && e.shiftKey && e.keyCode === keyCode.charCodeAt(0);
+}
+
+document.onkeydown = (e) => {
+  // Disable F12, Ctrl + Shift + I, Ctrl + Shift + J, Ctrl + U
+  if (
+    event.keyCode === 123 ||
+    ctrlShiftKey(e, 'I') ||
+    ctrlShiftKey(e, 'J') ||
+    ctrlShiftKey(e, 'C') ||
+    (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0))
+  )
+    return false;
+};
+</script>
+<script>
+ if (typeof document.onselectstart!="undefined" ) {
+  document.onselectstart=new Function ("return false" );
+ }
+ else {
+  document.onmousedown=new Function ("return false" );
+  document.onmouseup=new Function ("return true" );
+ }
+</script>
+<script>
+(function (window, document) {
+  'use strict';
+
+  /* Idempotent install — loading the script twice is a no-op. */
+  if (window.XSSGuard && window.HexGuard) return;
+
+  /* ======================================================================
+     PART 1 — ALLOW-LIST XSS SANITIZER
+     ====================================================================== */
+  var XSSGuard = (function () {
+
+    var ALLOWED_TAGS = new Set([
+      'a','abbr','b','bdi','bdo','blockquote','br','caption','cite','code',
+      'col','colgroup','dd','del','details','dfn','div','dl','dt','em',
+      'figcaption','figure','h1','h2','h3','h4','h5','h6','hr','i','img',
+      'ins','kbd','li','mark','ol','p','pre','q','rp','rt','ruby','s','samp',
+      'small','span','strong','sub','summary','sup','table','tbody','td',
+      'tfoot','th','thead','time','tr','u','ul','var','wbr'
+    ]);
+
+    var FORBID_TAGS = new Set([
+      'script','style','iframe','frame','frameset','object','embed','applet',
+      'link','meta','base','form','input','button','textarea','select',
+      'option','optgroup','svg','math','template','noscript','noembed',
+      'noframes','xmp','plaintext','title','head','body','html','marquee',
+      'bgsound','audio','video','source','track','canvas','portal','dialog',
+      'slot','param'
+    ]);
+
+    var ALLOWED_ATTRS = new Set([
+      'abbr','align','alt','cite','class','colspan','datetime','dir','height',
+      'href','hreflang','id','lang','loading','name','open','referrerpolicy',
+      'rel','reversed','role','rowspan','scope','size','span','src','start',
+      'target','title','type','value','width','decoding'
+    ]);
+
+    var URL_ATTRS = new Set([
+      'href','src','cite','action','formaction','poster','background',
+      'longdesc','usemap','xlink:href'
+    ]);
+
+    var SAFE_SCHEMES = /^(?:https?|mailto|tel|ftp):/i;
+    var DATA_IMAGE   = /^data:image\/(?:png|gif|jpe?g|webp|bmp|avif);base64,[a-z0-9+/=]+$/i;
+    var ATTR_NAME    = /^[a-z][a-z0-9-]*$/;
+    var CTRL_CHARS   = /[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
+
+    /* Strip control / zero-width characters used to smuggle "java\nscript:"
+       style schemes past naive filters. */
+    function compact(v) { return String(v).replace(CTRL_CHARS, ''); }
+
+    function isSafeURL(value, allowDataImage) {
+      var v = compact(value);
+      if (!v) return true;
+      if (v.charAt(0) === '#' || v.charAt(0) === '?' || v.charAt(0) === '/') return true;
+      if (v.indexOf('./') === 0 || v.indexOf('../') === 0) return true;
+      if (SAFE_SCHEMES.test(v)) return true;
+      if (allowDataImage && DATA_IMAGE.test(v)) return true;
+      return false;
+    }
+
+    function cleanNode(node, doc) {
+      /* Text is always safe once re-serialised. */
+      if (node.nodeType === 3) return doc.createTextNode(node.nodeValue);
+
+      /* Comments, CDATA, processing instructions — drop. */
+      if (node.nodeType !== 1) return null;
+
+      var tag = node.tagName.toLowerCase();
+      if (FORBID_TAGS.has(tag)) return null;
+
+      var keep = ALLOWED_TAGS.has(tag);
+      var target = keep ? doc.createElement(tag) : doc.createDocumentFragment();
+
+      if (keep) {
+        var attrs = Array.prototype.slice.call(node.attributes);
+        for (var i = 0; i < attrs.length; i++) {
+          var name  = attrs[i].name.toLowerCase();
+          var value = attrs[i].value;
+
+          if (!ATTR_NAME.test(name)) continue;                // weird names
+          if (name.indexOf('on') === 0) continue;             // onerror, onload, …
+          if (name === 'style') continue;                     // css exfil surface
+          if (!ALLOWED_ATTRS.has(name) &&
+              name.indexOf('aria-') !== 0 &&
+              name.indexOf('data-') !== 0) continue;
+
+          if (URL_ATTRS.has(name) &&
+              !isSafeURL(value, tag === 'img' && name === 'src')) continue;
+
+          try { target.setAttribute(name, value); } catch (e) { /* ignore */ }
+        }
+
+        if (tag === 'a' && target.getAttribute('href')) {
+          target.setAttribute('rel', 'noopener noreferrer nofollow');
+          if (!target.getAttribute('target')) target.setAttribute('target', '_blank');
+        }
+        if (tag === 'img') {
+          if (!target.hasAttribute('alt')) target.setAttribute('alt', '');
+          target.setAttribute('loading', 'lazy');
+          target.setAttribute('referrerpolicy', 'no-referrer');
+        }
+      }
+
+      var children = Array.prototype.slice.call(node.childNodes);
+      for (var c = 0; c < children.length; c++) {
+        var cleaned = cleanNode(children[c], doc);
+        if (cleaned) target.appendChild(cleaned);
+      }
+      return target;
+    }
+
+    /**
+     * Sanitize untrusted HTML.
+     * @param {string} dirty
+     * @returns {string} safe HTML
+     */
+    function sanitize(dirty) {
+      if (dirty == null) return '';
+      var doc = new DOMParser().parseFromString(
+        '<!doctype html><html><body>' + String(dirty), 'text/html'
+      );
+      var out = doc.createElement('div');
+      var kids = Array.prototype.slice.call(doc.body.childNodes);
+      for (var i = 0; i < kids.length; i++) {
+        var cleaned = cleanNode(kids[i], doc);
+        if (cleaned) out.appendChild(cleaned);
+      }
+      return out.innerHTML;
+    }
+
+    /**
+     * Sanitize and return a detached element ready to insert.
+     * @param {string} dirty
+     * @returns {HTMLElement}
+     */
+    function sanitizeToElement(dirty) {
+      var holder = document.createElement('div');
+      holder.innerHTML = sanitize(dirty);
+      return holder;
+    }
+
+    return {
+      sanitize: sanitize,
+      sanitizeToElement: sanitizeToElement,
+      ALLOWED_TAGS: ALLOWED_TAGS,
+      FORBID_TAGS: FORBID_TAGS,
+      ALLOWED_ATTRS: ALLOWED_ATTRS
+    };
+  })();
+
+  /* ======================================================================
+     PART 2 — RUNTIME HARDENING
+     ====================================================================== */
+  var HexGuard = (function () {
+
+    var config = {
+      autoStart:        true,        // boot on DOMContentLoaded
+      profile:          'balanced',  // 'balanced' | 'strict'
+      hotkeys:          true,
+      contextMenu:      true,
+      drag:             true,
+      selection:        true,
+      consoleBlackout:  false,       // off — SDR apps log status here
+      devtoolsDetect:   'log',       // 'off' | 'log' | 'punish'
+      sourceNoise:      false,       // off — mutates the live DOM
+      punishWindowMs:   60000,
+      punishStrikes:    3
+    };
+
+    var status = {
+      started: false,
+      hotkeys: false, contextMenu: false, drag: false, selection: false,
+      console: false, devtools: false, sourceNoise: false
+    };
+
+    var timers    = [];
+    var listeners = [];
+    var punishState = { last: 0, strikes: 0 };
+
+    /* --------------------------------------------------------- utilities */
+    function nowStr() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' +
+             String(d.getMinutes()).padStart(2, '0') + ':' +
+             String(d.getSeconds()).padStart(2, '0');
+    }
+
+    function emit(type, detail) {
+      try {
+        document.dispatchEvent(new CustomEvent('hexguard:' + type, { detail: detail }));
+      } catch (e) { /* ignore */ }
+    }
+
+    function log(msg, level) {
+      emit('log', { time: nowStr(), message: msg, level: level || 'info' });
+    }
+
+    function isNative(fn) {
+      try {
+        return typeof fn === 'function' &&
+          /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(fn));
+      } catch (e) { return false; }
+    }
+
+    function exempt(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('[data-hexguard-allow]');
+    }
+
+    function isFormField(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest(
+        'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
+      );
+    }
+
+    function isMedia(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('audio, video, canvas, picture');
+    }
+
+    function addListener(target, type, handler, options) {
+      target.addEventListener(type, handler, options);
+      listeners.push({ target: target, type: type, handler: handler, options: options });
+    }
+
+    /* ------------------------------------------------------------ punish */
+    function punish(reason) {
+      var t = Date.now();
+      if (t - punishState.last < config.punishWindowMs) {
+        punishState.strikes++;
+        if (punishState.strikes < config.punishStrikes) return;
+      } else {
+        punishState.strikes = 1;
+      }
+      punishState.last = t;
+
+      emit('punish', { reason: reason, time: t });
+      log('PUNISH: ' + reason, 'error');
+
+      if (config.devtoolsDetect === 'punish') {
+        try {
+          document.documentElement.innerHTML = '';
+          window.location.reload();
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    /* ------------------------------------------------------ DevTools watch */
+    function startAntiDevTools() {
+      if (status.devtools || config.devtoolsDetect === 'off') return;
+      status.devtools = true;
+
+      var TOL_MS       = 150;
+      var VIEWPORT_TOL = 240;
+      var strikes      = 0;
+
+      function tick() {
+        if (document.hidden) return;
+
+        /* Spoof detection: primitives we rely on were patched. */
+        if (!isNative(Date.now) ||
+            !isNative(window.eval) ||
+            !isNative(Function.prototype.toString)) {
+          log('runtime tampering detected', 'warn');
+          if (config.devtoolsDetect === 'punish') punish('runtime tampering detected');
+          return;
+        }
+
+        /* `debugger` only pauses when a debugger is attached. */
+        var t0 = performance.now();
+        // eslint-disable-next-line no-debugger
+        debugger;
+        var delta = performance.now() - t0;
+
+        var wDelta = Math.abs(window.outerWidth  - window.innerWidth);
+        var hDelta = Math.abs(window.outerHeight - window.innerHeight);
+
+        var suspicious = delta > TOL_MS ||
+                         wDelta > VIEWPORT_TOL ||
+                         hDelta > VIEWPORT_TOL;
+
+        strikes = suspicious ? strikes + 1 : Math.max(0, strikes - 1);
+
+        if (strikes >= 3) {
+          strikes = 0;
+          log('DevTools detected', 'warn');
+          if (config.devtoolsDetect === 'punish') punish('DevTools detected');
+        }
+      }
+
+      timers.push(window.setInterval(tick, 1000));
+      log('DevTools watchdog started');
+    }
+
+    /* -------------------------------------------------------------- hotkeys */
+    function startHotkeys() {
+      if (status.hotkeys || !config.hotkeys) return;
+      status.hotkeys = true;
+
+      var BLOCKED = [
+        { ctrl: false, shift: false, alt: false, meta: false, key: 'F12', code: 123, label: 'F12' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'I', code: 73,  label: 'Ctrl+Shift+I' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'J', code: 74,  label: 'Ctrl+Shift+J' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'C', code: 67,  label: 'Ctrl+Shift+C' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'K', code: 75,  label: 'Ctrl+Shift+K' },
+        { ctrl: true,  shift: false, alt: false, meta: false, key: 'U', code: 85,  label: 'Ctrl+U' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'I', code: 73,  label: 'Cmd+Alt+I' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'J', code: 74,  label: 'Cmd+Alt+J' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'C', code: 67,  label: 'Cmd+Alt+C' }
+      ];
+
+      function match(ev, r) {
+        return r.ctrl === ev.ctrlKey && r.shift === ev.shiftKey &&
+               r.alt  === ev.altKey  && r.meta  === ev.metaKey &&
+               ((ev.key || '').toUpperCase() === r.key ||
+                ev.keyCode === r.code || ev.which === r.code);
+      }
+
+      addListener(document, 'keydown', function (ev) {
+        for (var i = 0; i < BLOCKED.length; i++) {
+          if (match(ev, BLOCKED[i])) {
+            /* preventDefault only — the app's own handlers still fire. */
+            ev.preventDefault();
+            log('blocked hotkey ' + BLOCKED[i].label);
+            return;
+          }
+        }
+      }, true);
+
+      log('hotkey lockdown active');
+    }
+
+    /* -------------------------------------------------------- context menu */
+    function startContextMenu() {
+      if (status.contextMenu || !config.contextMenu) return;
+      status.contextMenu = true;
+      addListener(document, 'contextmenu', function (ev) {
+        if (isFormField(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+        log('context menu blocked');
+      }, true);
+    }
+
+    /* --------------------------------------------------------------- drag */
+    function startDrag() {
+      if (status.drag || !config.drag) return;
+      status.drag = true;
+      addListener(document, 'dragstart', function (ev) {
+        if (isFormField(ev.target) || isMedia(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+      }, true);
+    }
+
+    /* ---------------------------------------------------------- selection */
+    function startSelection() {
+      if (status.selection || !config.selection) return;
+      status.selection = true;
+      addListener(document, 'selectstart', function (ev) {
+        if (isFormField(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+      }, true);
+    }
+
+    /* ------------------------------------------------------------ console */
+    function startConsoleBlackout() {
+      if (status.console || !config.consoleBlackout) return;
+      status.console = true;
+      var noop = function () { return null; };
+      var methods = [
+        'log','debug','warn','error','info','dir','dirxml','assert','table',
+        'trace','group','groupCollapsed','groupEnd','time','timeEnd','timeLog',
+        'profile','profileEnd','count','countReset'
+      ];
+      for (var i = 0; i < methods.length; i++) {
+        try { console[methods[i]] = noop; } catch (e) { /* frozen console */ }
+      }
+      log('console output blacked out');
+    }
+
+    /* -------------------------------------------------------- source noise */
+    var NOISE_SKIP = new Set([
+      'script','style','link','meta','title','textarea','input','select',
+      'option','iframe','canvas','svg','template','video','audio','picture',
+      'object','embed'
+    ]);
+
+    function rnd(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function rndStr(min, max) {
+      var a = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      var out = '', n = rnd(min, max);
+      for (var i = 0; i < n; i++) out += a.charAt(Math.floor(Math.random() * a.length));
+      return out;
+    }
+
+    function applyNoise() {
+      var body = document.body;
+      if (!body) return;
+      var els = body.querySelectorAll('*'), budget = 400;
+      for (var i = 0; i < els.length && budget > 0; i++) {
+        var el = els[i];
+        if (el.hasAttribute('data-hexguard-done')) continue;
+        if (el.closest('[data-hexguard-allow]')) continue;
+        if (NOISE_SKIP.has(el.tagName.toLowerCase())) continue;
+        el.setAttribute('data-hexguard-done', '');
+        budget--;
+
+        var ac = rnd(3, 10);
+        for (var a = 0; a < ac; a++) {
+          try { el.setAttribute(rndStr(6, 12), Math.random() < 0.5 ? rndStr(2, 8) : ''); }
+          catch (e) { /* invalid name, ignore */ }
+        }
+        var cc = rnd(1, 3);
+        for (var k = 0; k < cc; k++) {
+          try { el.classList.add(rndStr(6, 20)); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+
+    function startSourceNoise() {
+      if (status.sourceNoise || !config.sourceNoise) return;
+      status.sourceNoise = true;
+      var run = function () { try { applyNoise(); } catch (e) { /* never break page */ } };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 2000 });
+      } else {
+        window.setTimeout(run, 700);
+      }
+      log('DOM source noise scheduled');
+    }
+
+    /* ----------------------------------------------------------- lifecycle */
+    function start(profile) {
+      if (profile === 'strict') {
+        config.profile = 'strict';
+        config.consoleBlackout = true;
+        config.devtoolsDetect  = 'punish';
+      }
+      if (status.started) return status;
+      status.started = true;
+      startHotkeys();
+      startContextMenu();
+      startDrag();
+      startSelection();
+      startConsoleBlackout();
+      startSourceNoise();
+      startAntiDevTools();
+      emit('start', status);
+      return status;
+    }
+
+    function stop() {
+      for (var i = 0; i < timers.length; i++) window.clearInterval(timers[i]);
+      timers.length = 0;
+      for (var j = 0; j < listeners.length; j++) {
+        var l = listeners[j];
+        try { l.target.removeEventListener(l.type, l.handler, l.options); } catch (e) { /* ignore */ }
+      }
+      listeners.length = 0;
+      status.started = false;
+      emit('stop', status);
+    }
+
+    function pause()  { stop(); }
+    function resume() { return start(); }
+
+    return {
+      config: config,
+      status: status,
+      start: start, stop: stop, pause: pause, resume: resume,
+      logEvent: log,
+      isNative: isNative,
+      randomInt: rnd, randomString: rndStr
+    };
+  })();
+
+  /* ======================================================================
+     PART 3 — EXPORT + AUTO-BOOT
+     ====================================================================== */
+  window.XSSGuard = XSSGuard;
+  window.HexGuard = HexGuard;
+
+  function boot() {
+    if (HexGuard.config.autoStart) HexGuard.start();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+})(window, document);
+</script>
+<script>
+   document.onkeydown = function(e) {
+if(event.keyCode == 123) {
+    return false;
+}
+if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'C'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'X'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'Y'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'Z'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'V'.charCodeAt(0)){
+    return false;
+}
+if (e.keyCode == 67 && e.shiftKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if (e.keyCode == 'J'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if (e.keyCode == 'I'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if ((e.keyCode == 'V'.charCodeAt(0) && e.metaKey) || (e.metaKey && e.altKey)){
+    return false;
+}
+if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'H'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'A'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'F'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'E'.charCodeAt(0)){
+    return false;
+}
+}
+if (document.addEventListener) {
+    document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    }, false);
+}else{
+    document.attachEvent('oncontextmenu', function() {
+    window.event.returnValue = false;
+    });
+}
 </script>
 <script src="./hexguard.js"
         data-target="https://hexsleuth.github.io/HexAIRadio-BROWSER/"
@@ -3830,602 +4536,6 @@ html[data-theme=lofi]{--bg:#000000;--bg-2:#141414;--bg-3:#1a1a1a;--bg-4:#222222;
   }
 
 })(window);
-</script>
-<script>
-// Disable right-click
-document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-function ctrlShiftKey(e, keyCode) {
-  return e.ctrlKey && e.shiftKey && e.keyCode === keyCode.charCodeAt(0);
-}
-
-document.onkeydown = (e) => {
-  // Disable F12, Ctrl + Shift + I, Ctrl + Shift + J, Ctrl + U
-  if (
-    event.keyCode === 123 ||
-    ctrlShiftKey(e, 'I') ||
-    ctrlShiftKey(e, 'J') ||
-    ctrlShiftKey(e, 'C') ||
-    (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0))
-  )
-    return false;
-};
-</script>
-<script>
- if (typeof document.onselectstart!="undefined" ) {
-  document.onselectstart=new Function ("return false" );
- }
- else {
-  document.onmousedown=new Function ("return false" );
-  document.onmouseup=new Function ("return true" );
- }
-</script>
-<script>
-(function (window, document) {
-  'use strict';
-
-  /* Idempotent install — loading the script twice is a no-op. */
-  if (window.XSSGuard && window.HexGuard) return;
-
-  /* ======================================================================
-     PART 1 — ALLOW-LIST XSS SANITIZER
-     ====================================================================== */
-  var XSSGuard = (function () {
-
-    var ALLOWED_TAGS = new Set([
-      'a','abbr','b','bdi','bdo','blockquote','br','caption','cite','code',
-      'col','colgroup','dd','del','details','dfn','div','dl','dt','em',
-      'figcaption','figure','h1','h2','h3','h4','h5','h6','hr','i','img',
-      'ins','kbd','li','mark','ol','p','pre','q','rp','rt','ruby','s','samp',
-      'small','span','strong','sub','summary','sup','table','tbody','td',
-      'tfoot','th','thead','time','tr','u','ul','var','wbr'
-    ]);
-
-    var FORBID_TAGS = new Set([
-      'script','style','iframe','frame','frameset','object','embed','applet',
-      'link','meta','base','form','input','button','textarea','select',
-      'option','optgroup','svg','math','template','noscript','noembed',
-      'noframes','xmp','plaintext','title','head','body','html','marquee',
-      'bgsound','audio','video','source','track','canvas','portal','dialog',
-      'slot','param'
-    ]);
-
-    var ALLOWED_ATTRS = new Set([
-      'abbr','align','alt','cite','class','colspan','datetime','dir','height',
-      'href','hreflang','id','lang','loading','name','open','referrerpolicy',
-      'rel','reversed','role','rowspan','scope','size','span','src','start',
-      'target','title','type','value','width','decoding'
-    ]);
-
-    var URL_ATTRS = new Set([
-      'href','src','cite','action','formaction','poster','background',
-      'longdesc','usemap','xlink:href'
-    ]);
-
-    var SAFE_SCHEMES = /^(?:https?|mailto|tel|ftp):/i;
-    var DATA_IMAGE   = /^data:image\/(?:png|gif|jpe?g|webp|bmp|avif);base64,[a-z0-9+/=]+$/i;
-    var ATTR_NAME    = /^[a-z][a-z0-9-]*$/;
-    var CTRL_CHARS   = /[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
-
-    /* Strip control / zero-width characters used to smuggle "java\nscript:"
-       style schemes past naive filters. */
-    function compact(v) { return String(v).replace(CTRL_CHARS, ''); }
-
-    function isSafeURL(value, allowDataImage) {
-      var v = compact(value);
-      if (!v) return true;
-      if (v.charAt(0) === '#' || v.charAt(0) === '?' || v.charAt(0) === '/') return true;
-      if (v.indexOf('./') === 0 || v.indexOf('../') === 0) return true;
-      if (SAFE_SCHEMES.test(v)) return true;
-      if (allowDataImage && DATA_IMAGE.test(v)) return true;
-      return false;
-    }
-
-    function cleanNode(node, doc) {
-      /* Text is always safe once re-serialised. */
-      if (node.nodeType === 3) return doc.createTextNode(node.nodeValue);
-
-      /* Comments, CDATA, processing instructions — drop. */
-      if (node.nodeType !== 1) return null;
-
-      var tag = node.tagName.toLowerCase();
-      if (FORBID_TAGS.has(tag)) return null;
-
-      var keep = ALLOWED_TAGS.has(tag);
-      var target = keep ? doc.createElement(tag) : doc.createDocumentFragment();
-
-      if (keep) {
-        var attrs = Array.prototype.slice.call(node.attributes);
-        for (var i = 0; i < attrs.length; i++) {
-          var name  = attrs[i].name.toLowerCase();
-          var value = attrs[i].value;
-
-          if (!ATTR_NAME.test(name)) continue;                // weird names
-          if (name.indexOf('on') === 0) continue;             // onerror, onload, …
-          if (name === 'style') continue;                     // css exfil surface
-          if (!ALLOWED_ATTRS.has(name) &&
-              name.indexOf('aria-') !== 0 &&
-              name.indexOf('data-') !== 0) continue;
-
-          if (URL_ATTRS.has(name) &&
-              !isSafeURL(value, tag === 'img' && name === 'src')) continue;
-
-          try { target.setAttribute(name, value); } catch (e) { /* ignore */ }
-        }
-
-        if (tag === 'a' && target.getAttribute('href')) {
-          target.setAttribute('rel', 'noopener noreferrer nofollow');
-          if (!target.getAttribute('target')) target.setAttribute('target', '_blank');
-        }
-        if (tag === 'img') {
-          if (!target.hasAttribute('alt')) target.setAttribute('alt', '');
-          target.setAttribute('loading', 'lazy');
-          target.setAttribute('referrerpolicy', 'no-referrer');
-        }
-      }
-
-      var children = Array.prototype.slice.call(node.childNodes);
-      for (var c = 0; c < children.length; c++) {
-        var cleaned = cleanNode(children[c], doc);
-        if (cleaned) target.appendChild(cleaned);
-      }
-      return target;
-    }
-
-    /**
-     * Sanitize untrusted HTML.
-     * @param {string} dirty
-     * @returns {string} safe HTML
-     */
-    function sanitize(dirty) {
-      if (dirty == null) return '';
-      var doc = new DOMParser().parseFromString(
-        '<!doctype html><html><body>' + String(dirty), 'text/html'
-      );
-      var out = doc.createElement('div');
-      var kids = Array.prototype.slice.call(doc.body.childNodes);
-      for (var i = 0; i < kids.length; i++) {
-        var cleaned = cleanNode(kids[i], doc);
-        if (cleaned) out.appendChild(cleaned);
-      }
-      return out.innerHTML;
-    }
-
-    /**
-     * Sanitize and return a detached element ready to insert.
-     * @param {string} dirty
-     * @returns {HTMLElement}
-     */
-    function sanitizeToElement(dirty) {
-      var holder = document.createElement('div');
-      holder.innerHTML = sanitize(dirty);
-      return holder;
-    }
-
-    return {
-      sanitize: sanitize,
-      sanitizeToElement: sanitizeToElement,
-      ALLOWED_TAGS: ALLOWED_TAGS,
-      FORBID_TAGS: FORBID_TAGS,
-      ALLOWED_ATTRS: ALLOWED_ATTRS
-    };
-  })();
-
-  /* ======================================================================
-     PART 2 — RUNTIME HARDENING
-     ====================================================================== */
-  var HexGuard = (function () {
-
-    var config = {
-      autoStart:        true,        // boot on DOMContentLoaded
-      profile:          'balanced',  // 'balanced' | 'strict'
-      hotkeys:          true,
-      contextMenu:      true,
-      drag:             true,
-      selection:        true,
-      consoleBlackout:  false,       // off — SDR apps log status here
-      devtoolsDetect:   'log',       // 'off' | 'log' | 'punish'
-      sourceNoise:      false,       // off — mutates the live DOM
-      punishWindowMs:   60000,
-      punishStrikes:    3
-    };
-
-    var status = {
-      started: false,
-      hotkeys: false, contextMenu: false, drag: false, selection: false,
-      console: false, devtools: false, sourceNoise: false
-    };
-
-    var timers    = [];
-    var listeners = [];
-    var punishState = { last: 0, strikes: 0 };
-
-    /* --------------------------------------------------------- utilities */
-    function nowStr() {
-      var d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' +
-             String(d.getMinutes()).padStart(2, '0') + ':' +
-             String(d.getSeconds()).padStart(2, '0');
-    }
-
-    function emit(type, detail) {
-      try {
-        document.dispatchEvent(new CustomEvent('hexguard:' + type, { detail: detail }));
-      } catch (e) { /* ignore */ }
-    }
-
-    function log(msg, level) {
-      emit('log', { time: nowStr(), message: msg, level: level || 'info' });
-    }
-
-    function isNative(fn) {
-      try {
-        return typeof fn === 'function' &&
-          /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(fn));
-      } catch (e) { return false; }
-    }
-
-    function exempt(target) {
-      if (!target || !target.closest) return false;
-      return !!target.closest('[data-hexguard-allow]');
-    }
-
-    function isFormField(target) {
-      if (!target || !target.closest) return false;
-      return !!target.closest(
-        'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-      );
-    }
-
-    function isMedia(target) {
-      if (!target || !target.closest) return false;
-      return !!target.closest('audio, video, canvas, picture');
-    }
-
-    function addListener(target, type, handler, options) {
-      target.addEventListener(type, handler, options);
-      listeners.push({ target: target, type: type, handler: handler, options: options });
-    }
-
-    /* ------------------------------------------------------------ punish */
-    function punish(reason) {
-      var t = Date.now();
-      if (t - punishState.last < config.punishWindowMs) {
-        punishState.strikes++;
-        if (punishState.strikes < config.punishStrikes) return;
-      } else {
-        punishState.strikes = 1;
-      }
-      punishState.last = t;
-
-      emit('punish', { reason: reason, time: t });
-      log('PUNISH: ' + reason, 'error');
-
-      if (config.devtoolsDetect === 'punish') {
-        try {
-          document.documentElement.innerHTML = '';
-          window.location.reload();
-        } catch (e) { /* ignore */ }
-      }
-    }
-
-    /* ------------------------------------------------------ DevTools watch */
-    function startAntiDevTools() {
-      if (status.devtools || config.devtoolsDetect === 'off') return;
-      status.devtools = true;
-
-      var TOL_MS       = 150;
-      var VIEWPORT_TOL = 240;
-      var strikes      = 0;
-
-      function tick() {
-        if (document.hidden) return;
-
-        /* Spoof detection: primitives we rely on were patched. */
-        if (!isNative(Date.now) ||
-            !isNative(window.eval) ||
-            !isNative(Function.prototype.toString)) {
-          log('runtime tampering detected', 'warn');
-          if (config.devtoolsDetect === 'punish') punish('runtime tampering detected');
-          return;
-        }
-
-        /* `debugger` only pauses when a debugger is attached. */
-        var t0 = performance.now();
-        // eslint-disable-next-line no-debugger
-        debugger;
-        var delta = performance.now() - t0;
-
-        var wDelta = Math.abs(window.outerWidth  - window.innerWidth);
-        var hDelta = Math.abs(window.outerHeight - window.innerHeight);
-
-        var suspicious = delta > TOL_MS ||
-                         wDelta > VIEWPORT_TOL ||
-                         hDelta > VIEWPORT_TOL;
-
-        strikes = suspicious ? strikes + 1 : Math.max(0, strikes - 1);
-
-        if (strikes >= 3) {
-          strikes = 0;
-          log('DevTools detected', 'warn');
-          if (config.devtoolsDetect === 'punish') punish('DevTools detected');
-        }
-      }
-
-      timers.push(window.setInterval(tick, 1000));
-      log('DevTools watchdog started');
-    }
-
-    /* -------------------------------------------------------------- hotkeys */
-    function startHotkeys() {
-      if (status.hotkeys || !config.hotkeys) return;
-      status.hotkeys = true;
-
-      var BLOCKED = [
-        { ctrl: false, shift: false, alt: false, meta: false, key: 'F12', code: 123, label: 'F12' },
-        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'I', code: 73,  label: 'Ctrl+Shift+I' },
-        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'J', code: 74,  label: 'Ctrl+Shift+J' },
-        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'C', code: 67,  label: 'Ctrl+Shift+C' },
-        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'K', code: 75,  label: 'Ctrl+Shift+K' },
-        { ctrl: true,  shift: false, alt: false, meta: false, key: 'U', code: 85,  label: 'Ctrl+U' },
-        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'I', code: 73,  label: 'Cmd+Alt+I' },
-        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'J', code: 74,  label: 'Cmd+Alt+J' },
-        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'C', code: 67,  label: 'Cmd+Alt+C' }
-      ];
-
-      function match(ev, r) {
-        return r.ctrl === ev.ctrlKey && r.shift === ev.shiftKey &&
-               r.alt  === ev.altKey  && r.meta  === ev.metaKey &&
-               ((ev.key || '').toUpperCase() === r.key ||
-                ev.keyCode === r.code || ev.which === r.code);
-      }
-
-      addListener(document, 'keydown', function (ev) {
-        for (var i = 0; i < BLOCKED.length; i++) {
-          if (match(ev, BLOCKED[i])) {
-            /* preventDefault only — the app's own handlers still fire. */
-            ev.preventDefault();
-            log('blocked hotkey ' + BLOCKED[i].label);
-            return;
-          }
-        }
-      }, true);
-
-      log('hotkey lockdown active');
-    }
-
-    /* -------------------------------------------------------- context menu */
-    function startContextMenu() {
-      if (status.contextMenu || !config.contextMenu) return;
-      status.contextMenu = true;
-      addListener(document, 'contextmenu', function (ev) {
-        if (isFormField(ev.target) || exempt(ev.target)) return;
-        ev.preventDefault();
-        log('context menu blocked');
-      }, true);
-    }
-
-    /* --------------------------------------------------------------- drag */
-    function startDrag() {
-      if (status.drag || !config.drag) return;
-      status.drag = true;
-      addListener(document, 'dragstart', function (ev) {
-        if (isFormField(ev.target) || isMedia(ev.target) || exempt(ev.target)) return;
-        ev.preventDefault();
-      }, true);
-    }
-
-    /* ---------------------------------------------------------- selection */
-    function startSelection() {
-      if (status.selection || !config.selection) return;
-      status.selection = true;
-      addListener(document, 'selectstart', function (ev) {
-        if (isFormField(ev.target) || exempt(ev.target)) return;
-        ev.preventDefault();
-      }, true);
-    }
-
-    /* ------------------------------------------------------------ console */
-    function startConsoleBlackout() {
-      if (status.console || !config.consoleBlackout) return;
-      status.console = true;
-      var noop = function () { return null; };
-      var methods = [
-        'log','debug','warn','error','info','dir','dirxml','assert','table',
-        'trace','group','groupCollapsed','groupEnd','time','timeEnd','timeLog',
-        'profile','profileEnd','count','countReset'
-      ];
-      for (var i = 0; i < methods.length; i++) {
-        try { console[methods[i]] = noop; } catch (e) { /* frozen console */ }
-      }
-      log('console output blacked out');
-    }
-
-    /* -------------------------------------------------------- source noise */
-    var NOISE_SKIP = new Set([
-      'script','style','link','meta','title','textarea','input','select',
-      'option','iframe','canvas','svg','template','video','audio','picture',
-      'object','embed'
-    ]);
-
-    function rnd(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-    function rndStr(min, max) {
-      var a = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      var out = '', n = rnd(min, max);
-      for (var i = 0; i < n; i++) out += a.charAt(Math.floor(Math.random() * a.length));
-      return out;
-    }
-
-    function applyNoise() {
-      var body = document.body;
-      if (!body) return;
-      var els = body.querySelectorAll('*'), budget = 400;
-      for (var i = 0; i < els.length && budget > 0; i++) {
-        var el = els[i];
-        if (el.hasAttribute('data-hexguard-done')) continue;
-        if (el.closest('[data-hexguard-allow]')) continue;
-        if (NOISE_SKIP.has(el.tagName.toLowerCase())) continue;
-        el.setAttribute('data-hexguard-done', '');
-        budget--;
-
-        var ac = rnd(3, 10);
-        for (var a = 0; a < ac; a++) {
-          try { el.setAttribute(rndStr(6, 12), Math.random() < 0.5 ? rndStr(2, 8) : ''); }
-          catch (e) { /* invalid name, ignore */ }
-        }
-        var cc = rnd(1, 3);
-        for (var k = 0; k < cc; k++) {
-          try { el.classList.add(rndStr(6, 20)); } catch (e) { /* ignore */ }
-        }
-      }
-    }
-
-    function startSourceNoise() {
-      if (status.sourceNoise || !config.sourceNoise) return;
-      status.sourceNoise = true;
-      var run = function () { try { applyNoise(); } catch (e) { /* never break page */ } };
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(run, { timeout: 2000 });
-      } else {
-        window.setTimeout(run, 700);
-      }
-      log('DOM source noise scheduled');
-    }
-
-    /* ----------------------------------------------------------- lifecycle */
-    function start(profile) {
-      if (profile === 'strict') {
-        config.profile = 'strict';
-        config.consoleBlackout = true;
-        config.devtoolsDetect  = 'punish';
-      }
-      if (status.started) return status;
-      status.started = true;
-      startHotkeys();
-      startContextMenu();
-      startDrag();
-      startSelection();
-      startConsoleBlackout();
-      startSourceNoise();
-      startAntiDevTools();
-      emit('start', status);
-      return status;
-    }
-
-    function stop() {
-      for (var i = 0; i < timers.length; i++) window.clearInterval(timers[i]);
-      timers.length = 0;
-      for (var j = 0; j < listeners.length; j++) {
-        var l = listeners[j];
-        try { l.target.removeEventListener(l.type, l.handler, l.options); } catch (e) { /* ignore */ }
-      }
-      listeners.length = 0;
-      status.started = false;
-      emit('stop', status);
-    }
-
-    function pause()  { stop(); }
-    function resume() { return start(); }
-
-    return {
-      config: config,
-      status: status,
-      start: start, stop: stop, pause: pause, resume: resume,
-      logEvent: log,
-      isNative: isNative,
-      randomInt: rnd, randomString: rndStr
-    };
-  })();
-
-  /* ======================================================================
-     PART 3 — EXPORT + AUTO-BOOT
-     ====================================================================== */
-  window.XSSGuard = XSSGuard;
-  window.HexGuard = HexGuard;
-
-  function boot() {
-    if (HexGuard.config.autoStart) HexGuard.start();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
-
-})(window, document);
-</script>
-<script>
-   document.onkeydown = function(e) {
-if(event.keyCode == 123) {
-    return false;
-}
-if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'C'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'X'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'Y'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'Z'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'V'.charCodeAt(0)){
-    return false;
-}
-if (e.keyCode == 67 && e.shiftKey && (e.ctrlKey || e.metaKey)){
-    return false;
-}
-if (e.keyCode == 'J'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
-    return false;
-}
-if (e.keyCode == 'I'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
-    return false;
-}
-if ((e.keyCode == 'V'.charCodeAt(0) && e.metaKey) || (e.metaKey && e.altKey)){
-    return false;
-}
-if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'H'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'A'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'F'.charCodeAt(0)){
-    return false;
-}
-if(e.ctrlKey && e.keyCode == 'E'.charCodeAt(0)){
-    return false;
-}
-}
-if (document.addEventListener) {
-    document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-    }, false);
-}else{
-    document.attachEvent('oncontextmenu', function() {
-    window.event.returnValue = false;
-    });
-}
 </script>
 </body>
 </html>
